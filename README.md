@@ -1,5 +1,7 @@
 # M3U Studio Pro
 
+![M3U Studio Pro](docs/web-tanitim/images/hero-m3u-studio.jpg)
+
 **M3U Studio Pro**, büyük IPTV oynatma listelerini (`M3U`, `M3U8`, `Enigma2 .tv`, `SIPTV .txt`) yüksek hızla, Türkçe karakter kaybı yaşamadan ve donmadan düzenlemek için **.NET 10 WPF** ile geliştirilmiş, kurulumsuz (taşınabilir) bir Windows masaüstü uygulamasıdır.
 
 - **Geliştirici:** Erol Dizdar
