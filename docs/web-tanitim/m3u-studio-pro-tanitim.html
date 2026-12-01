@@ -1,518 +1,566 @@
-<!DOCTYPE html>
-<html lang="tr">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>M3U Studio Pro: Hızlı, Türkçe Destekli ve Taşınabilir IPTV M3U Düzenleyici | Erol Dizdar</title>
-  <meta name="description" content="C-M3U Editor'a modern, donmayan ve hatasız bir alternatif: M3U Studio Pro. M3U, M3U8, Enigma2 (.tv) ve SIPTV (.txt) listelerini düzenleyin, açılmayan linkleri toplu silin.">
-  <meta name="author" content="Erol Dizdar">
-  <meta property="og:title" content="M3U Studio Pro — Modern IPTV M3U / M3U8 / Enigma2 Düzenleyici">
-  <meta property="og:description" content="60.000+ kanallık listelerde donmadan çalışan, Türkçe karakter dostu, Geri Al/İleri Al ve Enigma2 FTP destekli ücretsiz ve açık kaynaklı Windows uygulaması.">
-  <meta property="og:type" content="article">
-  <meta property="og:url" content="https://www.eroldizdar.tr">
-  <meta property="og:image" content="https://raw.githubusercontent.com/edizdar/M3U-Studio/main/docs/web-tanitim/images/hero-m3u-studio.jpg">
-  <link rel="canonical" href="https://www.eroldizdar.tr">
+<!-- M3U Studio Pro — Blogger HTML Görünümü İçin Hazır Tanıtım İçeriği -->
 
-  <!-- Google Rich Snippet: SoftwareApplication -->
-  <script type="application/ld+json">
-  {
-    "@context": "https://schema.org",
-    "@type": "SoftwareApplication",
-    "name": "M3U Studio Pro",
-    "operatingSystem": "Windows 10, Windows 11 (x64)",
-    "applicationCategory": "MultimediaApplication",
-    "softwareVersion": "1.0.0",
-    "license": "https://opensource.org/licenses/MIT",
-    "url": "https://github.com/edizdar/M3U-Studio",
-    "downloadUrl": "https://github.com/edizdar/M3U-Studio/releases/latest",
-    "author": {
-      "@type": "Person",
-      "name": "Erol Dizdar",
-      "url": "https://www.eroldizdar.tr"
-    },
-    "offers": {
-      "@type": "Offer",
-      "price": "0",
-      "priceCurrency": "TRY"
-    }
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "M3U Studio Pro",
+  "operatingSystem": "Windows 10, Windows 11 (x64)",
+  "applicationCategory": "MultimediaApplication",
+  "softwareVersion": "1.0.0",
+  "license": "https://opensource.org/licenses/MIT",
+  "url": "https://github.com/edizdar/M3U-Studio",
+  "downloadUrl": "https://github.com/edizdar/M3U-Studio/releases/latest",
+  "author": {
+    "@type": "Person",
+    "name": "Erol Dizdar",
+    "url": "https://www.eroldizdar.tr"
+  },
+  "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "TRY"
   }
-  </script>
+}
+</script>
 
-  <style>
-    :root {
-      --m3u-bg: #0f172a;
-      --m3u-surface: #1e293b;
-      --m3u-surface-soft: #162033;
-      --m3u-border: #334155;
-      --m3u-text: #f1f5f9;
-      --m3u-muted: #94a3b8;
-      --m3u-accent: #3b82f6;
-      --m3u-accent-hover: #2563eb;
-      --m3u-green: #10b981;
-      --m3u-red: #ef4444;
-    }
+<style>
+  .m3u-article,
+  .m3u-article * {
+    box-sizing: border-box;
+  }
 
-    * { box-sizing: border-box; }
+  /* Kutucuk dışındaki tüm yazılar net siyah */
+  .m3u-article {
+    font-family: "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+    color: #0f172a !important;
+    background: transparent !important;
+    line-height: 1.75;
+    max-width: 100%;
+    margin: 0 auto;
+    padding: 4px 0 24px;
+  }
 
-    body {
-      margin: 0;
-      font-family: "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
-      background: var(--m3u-bg);
-      color: var(--m3u-text);
-      line-height: 1.72;
-    }
+  .m3u-article > p,
+  .m3u-article > ul li {
+    color: #111827 !important;
+    font-size: 16px;
+    line-height: 1.75;
+    margin: 0 0 16px;
+  }
 
-    .m3u-article {
-      max-width: 940px;
-      margin: 0 auto;
-      padding: 36px 20px 64px;
-    }
+  .m3u-article > p strong {
+    color: #000000 !important;
+  }
 
-    .m3u-badge-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-bottom: 14px;
-    }
+  .m3u-article > p code {
+    background: #e2e8f0;
+    color: #0f172a !important;
+    padding: 2px 6px;
+    border-radius: 5px;
+    font-family: Consolas, Monaco, monospace;
+    font-size: 0.9em;
+  }
 
-    .m3u-badge {
-      display: inline-block;
-      padding: 4px 12px;
-      font-size: 12.5px;
-      font-weight: 600;
-      border-radius: 999px;
-      background: rgba(59, 130, 246, 0.16);
-      color: #93c5fd;
-      border: 1px solid rgba(59, 130, 246, 0.35);
-    }
+  .m3u-article .m3u-badge-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 14px;
+  }
 
-    .m3u-badge--green {
-      background: rgba(16, 185, 129, 0.15);
-      color: #6ee7b7;
-      border-color: rgba(16, 185, 129, 0.35);
-    }
+  .m3u-article .m3u-badge {
+    display: inline-block;
+    padding: 4px 12px;
+    font-size: 12.5px;
+    font-weight: 600;
+    border-radius: 999px;
+    background: #1e293b;
+    color: #93c5fd !important;
+    border: 1px solid #334155;
+  }
 
-    .m3u-article h1 {
-      font-size: clamp(1.9rem, 3.6vw, 2.75rem);
-      line-height: 1.22;
-      margin: 0 0 14px;
-      letter-spacing: -0.02em;
-    }
+  .m3u-article .m3u-badge--green {
+    background: #064e3b;
+    color: #6ee7b7 !important;
+    border-color: #10b981;
+  }
 
-    .m3u-lead {
-      font-size: 1.12rem;
-      color: var(--m3u-muted);
-      margin: 0 0 24px;
-    }
+  .m3u-article h2 {
+    font-size: 1.5rem !important;
+    line-height: 1.3;
+    margin: 34px 0 14px !important;
+    padding-bottom: 8px;
+    border-bottom: 2px solid #cbd5e1;
+    color: #000000 !important;
+    font-weight: 700;
+  }
 
-    .m3u-meta {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 16px;
-      font-size: 0.9rem;
-      color: var(--m3u-muted);
-      padding-bottom: 20px;
-      margin-bottom: 26px;
-      border-bottom: 1px solid var(--m3u-border);
-    }
+  .m3u-article .m3u-lead {
+    font-size: 1.08rem;
+    color: #111827 !important;
+    margin: 0 0 18px;
+  }
 
-    .m3u-meta a {
-      color: #93c5fd;
-      text-decoration: none;
-    }
+  .m3u-article .m3u-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px 18px;
+    font-size: 0.92rem;
+    color: #111827 !important;
+    padding-bottom: 16px;
+    margin: 0 0 22px;
+    border-bottom: 1px solid #cbd5e1;
+  }
 
-    .m3u-meta a:hover { text-decoration: underline; }
+  .m3u-article .m3u-meta a {
+    color: #1d4ed8 !important;
+    font-weight: 600;
+    text-decoration: none;
+  }
 
-    .m3u-cta-group {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 12px;
-      margin: 22px 0 30px;
-    }
+  .m3u-article .m3u-meta a:hover {
+    text-decoration: underline;
+  }
 
-    .m3u-btn {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      padding: 12px 22px;
-      border-radius: 10px;
-      font-weight: 600;
-      font-size: 0.98rem;
-      text-decoration: none;
-      transition: transform 0.15s ease, background 0.15s ease, border-color 0.15s ease;
-    }
+  .m3u-article .m3u-cta-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin: 18px 0 26px;
+  }
 
-    .m3u-btn:hover { transform: translateY(-1px); }
+  .m3u-article a.m3u-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 12px 22px;
+    border-radius: 10px;
+    font-weight: 600;
+    font-size: 0.97rem;
+    text-decoration: none !important;
+    transition: transform 0.15s ease, background 0.15s ease;
+  }
 
-    .m3u-btn--primary {
-      background: var(--m3u-accent);
-      color: #ffffff;
-      box-shadow: 0 8px 24px rgba(59, 130, 246, 0.35);
-    }
+  .m3u-article a.m3u-btn:hover {
+    transform: translateY(-1px);
+  }
 
-    .m3u-btn--primary:hover { background: var(--m3u-accent-hover); }
+  .m3u-article a.m3u-btn--primary {
+    background: #2563eb !important;
+    color: #ffffff !important;
+    box-shadow: 0 6px 18px rgba(37, 99, 235, 0.3);
+  }
 
-    .m3u-btn--secondary {
-      background: var(--m3u-surface);
-      color: var(--m3u-text);
-      border: 1px solid var(--m3u-border);
-    }
+  .m3u-article a.m3u-btn--primary:hover {
+    background: #1d4ed8 !important;
+    color: #ffffff !important;
+  }
 
-    .m3u-btn--secondary:hover { border-color: var(--m3u-accent); }
+  .m3u-article a.m3u-btn--secondary {
+    background: #1e293b !important;
+    color: #f1f5f9 !important;
+    border: 1px solid #334155;
+  }
 
-    .m3u-figure {
-      margin: 28px 0;
-      background: var(--m3u-surface);
-      border: 1px solid var(--m3u-border);
-      border-radius: 14px;
-      overflow: hidden;
-      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.32);
-    }
+  .m3u-article a.m3u-btn--secondary:hover {
+    background: #0f172a !important;
+    border-color: #3b82f6;
+  }
 
-    .m3u-figure img {
-      display: block;
-      width: 100%;
-      height: auto;
-    }
+  /* Koyu kutucuklar ve görsel çerçeveleri */
+  .m3u-article .m3u-figure {
+    margin: 24px 0;
+    background: #1e293b;
+    border: 1px solid #334155;
+    border-radius: 14px;
+    overflow: hidden;
+    box-shadow: 0 12px 30px rgba(15, 23, 42, 0.22);
+  }
 
-    .m3u-figure figcaption {
-      padding: 12px 16px;
-      font-size: 0.9rem;
-      color: var(--m3u-muted);
-      border-top: 1px solid var(--m3u-border);
-      background: var(--m3u-surface-soft);
-    }
+  .m3u-article .m3u-figure img {
+    display: block !important;
+    width: 100% !important;
+    height: auto !important;
+    opacity: 1 !important;
+    visibility: visible !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: 0 !important;
+  }
 
-    .m3u-article h2 {
-      font-size: 1.55rem;
-      margin: 40px 0 14px;
-      padding-bottom: 8px;
-      border-bottom: 1px solid var(--m3u-border);
-      color: #ffffff;
-    }
+  .m3u-article .m3u-figure figcaption {
+    padding: 12px 16px;
+    font-size: 0.9rem;
+    color: #cbd5e1 !important;
+    border-top: 1px solid #334155;
+    background: #0f172a;
+  }
 
-    .m3u-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-      gap: 16px;
-      margin: 20px 0 28px;
-    }
+  .m3u-article .m3u-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 16px;
+    margin: 18px 0 26px;
+  }
 
-    .m3u-card {
-      background: var(--m3u-surface);
-      border: 1px solid var(--m3u-border);
-      border-radius: 12px;
-      padding: 18px 20px;
-    }
+  .m3u-article .m3u-card {
+    background: #1e293b;
+    border: 1px solid #334155;
+    border-radius: 12px;
+    padding: 18px 20px;
+  }
 
-    .m3u-card h3 {
-      margin: 0 0 8px;
-      font-size: 1.05rem;
-      color: #93c5fd;
-    }
+  .m3u-article .m3u-card h3 {
+    margin: 0 0 8px !important;
+    font-size: 1.04rem !important;
+    color: #93c5fd !important;
+    font-weight: 700;
+  }
 
-    .m3u-card p {
-      margin: 0;
-      font-size: 0.94rem;
-      color: #cbd5e1;
-    }
+  .m3u-article .m3u-card p {
+    margin: 0;
+    font-size: 0.94rem;
+    color: #e2e8f0 !important;
+  }
 
-    .m3u-table-wrap {
-      overflow-x: auto;
-      margin: 20px 0 28px;
-      border-radius: 12px;
-      border: 1px solid var(--m3u-border);
-    }
+  .m3u-article .m3u-card code {
+    background: #0f172a;
+    color: #93c5fd !important;
+    padding: 1px 5px;
+    border-radius: 4px;
+    font-family: Consolas, monospace;
+  }
 
-    .m3u-table {
-      width: 100%;
-      border-collapse: collapse;
-      background: var(--m3u-surface);
-      font-size: 0.94rem;
-    }
+  .m3u-article .m3u-callout {
+    background: #1e293b;
+    border-left: 4px solid #3b82f6;
+    border-radius: 0 10px 10px 0;
+    padding: 16px 20px;
+    margin: 22px 0;
+    color: #e2e8f0 !important;
+    font-size: 0.96rem;
+  }
 
-    .m3u-table th,
-    .m3u-table td {
-      padding: 12px 15px;
-      text-align: left;
-      border-bottom: 1px solid var(--m3u-border);
-    }
+  .m3u-article .m3u-callout strong {
+    color: #ffffff !important;
+  }
 
-    .m3u-table th {
-      background: var(--m3u-surface-soft);
-      color: #ffffff;
-      font-weight: 600;
-    }
+  .m3u-article .m3u-kbd {
+    display: inline-block;
+    padding: 2px 7px;
+    font-size: 0.85rem;
+    font-family: Consolas, monospace;
+    background: #0f172a;
+    border: 1px solid #475569;
+    border-radius: 5px;
+    color: #f8fafc !important;
+    font-weight: 600;
+  }
 
-    .m3u-table tr:last-child td { border-bottom: none; }
+  .m3u-article .m3u-table-wrap {
+    overflow-x: auto;
+    margin: 18px 0 26px;
+    border-radius: 12px;
+    border: 1px solid #334155;
+  }
 
-    .m3u-ok { color: var(--m3u-green); font-weight: 600; }
-    .m3u-no { color: var(--m3u-red); font-weight: 600; }
+  .m3u-article .m3u-table {
+    width: 100%;
+    border-collapse: collapse;
+    background: #1e293b;
+    font-size: 0.94rem;
+  }
 
-    .m3u-kbd {
-      display: inline-block;
-      padding: 2px 7px;
-      font-size: 0.85rem;
-      font-family: Consolas, monospace;
-      background: #0b1220;
-      border: 1px solid var(--m3u-border);
-      border-radius: 6px;
-      color: #e2e8f0;
-    }
+  .m3u-article .m3u-table th,
+  .m3u-article .m3u-table td {
+    padding: 12px 15px;
+    text-align: left;
+    border-bottom: 1px solid #334155;
+    color: #f1f5f9 !important;
+  }
 
-    .m3u-callout {
-      background: rgba(59, 130, 246, 0.1);
-      border-left: 4px solid var(--m3u-accent);
-      border-radius: 0 10px 10px 0;
-      padding: 16px 20px;
-      margin: 24px 0;
-      color: #dbeafe;
-    }
+  .m3u-article .m3u-table th {
+    background: #0f172a;
+    color: #ffffff !important;
+    font-weight: 700;
+  }
 
-    .m3u-faq details {
-      background: var(--m3u-surface);
-      border: 1px solid var(--m3u-border);
-      border-radius: 10px;
-      padding: 14px 18px;
-      margin-bottom: 10px;
-    }
+  .m3u-article .m3u-table tr:last-child td {
+    border-bottom: none;
+  }
 
-    .m3u-faq summary {
-      cursor: pointer;
-      font-weight: 600;
-      color: #ffffff;
-    }
+  .m3u-article .m3u-ok {
+    color: #34d399 !important;
+    font-weight: 700;
+  }
 
-    .m3u-faq p {
-      margin: 10px 0 0;
-      color: #cbd5e1;
-      font-size: 0.95rem;
-    }
+  .m3u-article .m3u-no {
+    color: #f87171 !important;
+    font-weight: 700;
+  }
 
-    .m3u-footer-box {
-      margin-top: 42px;
-      padding: 24px;
-      border-radius: 14px;
-      background: linear-gradient(135deg, #1e293b 0%, #172554 100%);
-      border: 1px solid rgba(59, 130, 246, 0.4);
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 18px;
-    }
+  .m3u-article .m3u-faq details {
+    background: #1e293b;
+    border: 1px solid #334155;
+    border-radius: 10px;
+    padding: 14px 18px;
+    margin-bottom: 10px;
+  }
 
-    .m3u-footer-box h3 { margin: 0 0 6px; font-size: 1.2rem; }
-    .m3u-footer-box p { margin: 0; color: #cbd5e1; font-size: 0.94rem; }
-    .m3u-footer-box a { color: #93c5fd; }
+  .m3u-article .m3u-faq summary {
+    cursor: pointer;
+    font-weight: 700;
+    color: #ffffff !important;
+  }
 
-    .m3u-disclaimer {
-      margin-top: 24px;
-      font-size: 0.85rem;
-      color: var(--m3u-muted);
-      text-align: center;
-    }
-  </style>
-</head>
-<body>
-  <article class="m3u-article">
-    <div class="m3u-badge-row">
-      <span class="m3u-badge">Windows x64 (Taşınabilir .exe)</span>
-      <span class="m3u-badge">.NET 10 WPF</span>
-      <span class="m3u-badge m3u-badge--green">Ücretsiz &amp; Açık Kaynak (MIT)</span>
+  .m3u-article .m3u-faq p {
+    margin: 10px 0 0;
+    color: #e2e8f0 !important;
+    font-size: 0.95rem;
+  }
+
+  .m3u-article .m3u-faq code {
+    background: #0f172a;
+    color: #93c5fd !important;
+    padding: 1px 5px;
+    border-radius: 4px;
+    font-family: Consolas, monospace;
+  }
+
+  .m3u-article .m3u-footer-box {
+    margin-top: 34px;
+    padding: 24px;
+    border-radius: 14px;
+    background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%);
+    color: #ffffff !important;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 18px;
+  }
+
+  .m3u-article .m3u-footer-box h3 {
+    margin: 0 0 6px !important;
+    font-size: 1.2rem !important;
+    color: #ffffff !important;
+  }
+
+  .m3u-article .m3u-footer-box p,
+  .m3u-article .m3u-footer-box strong {
+    margin: 0;
+    color: #e2e8f0 !important;
+    font-size: 0.95rem;
+  }
+
+  .m3u-article .m3u-footer-box a:not(.m3u-btn) {
+    color: #93c5fd !important;
+    text-decoration: underline;
+  }
+
+  .m3u-article .m3u-disclaimer {
+    margin-top: 20px;
+    font-size: 0.88rem;
+    color: #334155 !important;
+    text-align: center;
+  }
+</style>
+
+<div class="m3u-article">
+  <div class="m3u-badge-row">
+    <span class="m3u-badge">Windows x64 (Taşınabilir .exe)</span>
+    <span class="m3u-badge">.NET 10 WPF</span>
+    <span class="m3u-badge m3u-badge--green">Ücretsiz &amp; Açık Kaynak (MIT)</span>
+  </div>
+
+  <p class="m3u-lead">
+    Eski M3U düzenleyicilerde yaşanan Türkçe karakter bozulmaları, büyük listelerde donmalar, sıralama sonrası
+    kopyala/yapıştır hataları ve açılmayan kanalları temizleme zahmetine son vermek için geliştirdiğim
+    <strong>M3U Studio Pro</strong> yayında!
+  </p>
+
+  <div class="m3u-meta">
+    <span><strong>Geliştirici:</strong> <a href="https://www.eroldizdar.tr" target="_blank" rel="noopener">Erol Dizdar</a></span>
+    <span><strong>Sürüm:</strong> v1.0.0</span>
+    <span><strong>Platform:</strong> Windows 10 / 11 (Kurulumsuz Tek Dosya)</span>
+    <span><strong>Kaynak Kod:</strong> <a href="https://github.com/edizdar/M3U-Studio" target="_blank" rel="noopener">GitHub / edizdar/M3U-Studio</a></span>
+  </div>
+
+  <div class="m3u-cta-group">
+    <a class="m3u-btn m3u-btn--primary" href="https://github.com/edizdar/M3U-Studio/releases/latest" target="_blank" rel="noopener">
+      ⬇ M3UStudio.exe İndir (v1.0.0)
+    </a>
+    <a class="m3u-btn m3u-btn--secondary" href="https://github.com/edizdar/M3U-Studio" target="_blank" rel="noopener">
+      GitHub Kaynak Kodlarını İncele
+    </a>
+  </div>
+
+  <figure class="m3u-figure">
+    <img src="https://raw.githubusercontent.com/edizdar/M3U-Studio/main/docs/web-tanitim/images/hero-m3u-studio.jpg" alt="M3U Studio Pro koyu tema ana arayüz görünümü — grup paneli, kanal listesi ve detay düzenleyici">
+    <figcaption>M3U Studio Pro: Sol panelde grup yönetimi, ortada 60.000+ kanalı akıcı listeleyen sanallaştırmalı tablo ve sağda tekli/toplu kanal detay düzenleyicisi.</figcaption>
+  </figure>
+
+  <h2>Neden M3U Studio Pro?</h2>
+  <p>
+    Özellikle <strong>C-M3U Editor</strong> gibi yıllardır güncellenmeyen araçlar, 50.000+ kanallık güncel
+    IPTV listelerinde donma, Türkçe karakterleri (<code>ş, ğ, ı, İ, ö, ü, ç</code>) bozma, tırnak içinde virgül geçen
+    <code>#EXTINF</code> satırlarını hatalı bölme ve tek bir yanlış silmede <em>Geri Al</em> desteği sunmama gibi
+    can sıkıcı sorunlar çıkarabiliyor. <strong>M3U Studio Pro</strong>, bu sorunların tamamını kökten çözmek üzere
+    sıfırdan modern .NET 10 mimarisiyle tasarlandı.
+  </p>
+
+  <div class="m3u-grid">
+    <div class="m3u-card">
+      <h3>⚡ 60.000+ Kanalda Sıfır Donma</h3>
+      <p>Satır sanallaştırmalı (virtualized) tablo motoru ve sabit <code>Guid</code> kanal kimlikleri sayesinde sıralama, filtreleme ve kes/kopyala/yapıştır işlemleri anında ve hatasız çalışır.</p>
     </div>
-
-    <h1>M3U Studio Pro: Büyük IPTV Oynatma Listeleri İçin Hızlı, Hatasız ve Modern Düzenleyici</h1>
-
-    <p class="m3u-lead">
-      Eski M3U düzenleyicilerde yaşanan Türkçe karakter bozulmaları, büyük listelerde donmalar, sıralama sonrası
-      kopyala/yapıştır hataları ve açılmayan kanalları temizleme zahmetine son vermek için geliştirdiğim
-      <strong>M3U Studio Pro</strong> yayında!
-    </p>
-
-    <div class="m3u-meta">
-      <span><strong>Geliştirici:</strong> <a href="https://www.eroldizdar.tr" target="_blank" rel="noopener">Erol Dizdar</a></span>
-      <span><strong>Sürüm:</strong> v1.0.0</span>
-      <span><strong>Platform:</strong> Windows 10 / 11 (Kurulumsuz Tek Dosya)</span>
-      <span><strong>Kaynak Kod:</strong> <a href="https://github.com/edizdar/M3U-Studio" target="_blank" rel="noopener">GitHub / edizdar/M3U-Studio</a></span>
+    <div class="m3u-card">
+      <h3>🇹🇷 Kusursuz Türkçe &amp; Atomik Kayıt</h3>
+      <p>UTF-8 (BOM'lu/BOM'suz), UTF-16 ve Windows-1254 kodlamalarını otomatik tanır. Kayıt sırasında geçici dosya + <code>.bak</code> yedeği oluşturarak listenizin bozulmasını engeller.</p>
     </div>
+    <div class="m3u-card">
+      <h3>↩️ Tam Geri Al / İleri Al</h3>
+      <p>Kanal silme, kes/yapıştır, toplu düzenleme, grup yeniden adlandırma/birleştirme ve bul/değiştir işlemlerinin tamamını <span class="m3u-kbd">Ctrl+Z</span> ile tek adımda geri alabilirsiniz.</p>
+    </div>
+    <div class="m3u-card">
+      <h3>📂 Çoklu Format &amp; Xtream Codes</h3>
+      <p><code>.m3u</code>, <code>.m3u8</code>, Enigma2 <code>.tv</code> ve SIPTV <code>.txt</code> dosyalarını açar, birleştirir, dönüştürür; ayrıca doğrudan URL veya Xtream Codes üzerinden liste indirir.</p>
+    </div>
+    <div class="m3u-card">
+      <h3>🔍 Önizlemeli &amp; Regex Bul/Değiştir</h3>
+      <p>Kanal adı, grup, link veya EPG alanlarında önek/sonek ekleme, boşluk temizleme ve Regex değiştirme işlemlerini uygulamadan önce canlı önizlemeyle görebilirsiniz.</p>
+    </div>
+    <div class="m3u-card">
+      <h3>🧹 Tekrar Temizleyici &amp; Sağlık Raporu</h3>
+      <p>Aynı URL veya aynı kanal adına sahip tekrarları tespit edip (çevrimiçi ya da logolu olanı koruyarak) temizler; hatalı satırları Sağlık Raporu'nda listeler.</p>
+    </div>
+  </div>
 
-    <div class="m3u-cta-group">
+  <h2>Akıllı Link Kontrolü ve Tek Tıkla Açılmayanları Silme</h2>
+  <p>
+    Eski link tarayıcılar yalnızca <code>HEAD</code> isteği gönderdiği için birçok IPTV sunucusunda çalışan kanalları
+    bile hatalı olarak çevrimdışı işaretler. M3U Studio Pro, akışı indirmeden <code>GET (ResponseHeadersRead)</code>
+    ve <code>rtsp/rtmp/mms</code> protokolleri için TCP soket kontrolü yapar. Tarama sırasında arayüz donmaz;
+    istediğiniz an <strong>Duraklat / Devam Et / Durdur</strong> yapabilir ve tek tıkla <strong>Açılmayanları Sil</strong>
+    düğmesiyle tüm ölü kanalları temizleyebilirsiniz.
+  </p>
+
+  <figure class="m3u-figure">
+    <img src="https://raw.githubusercontent.com/edizdar/M3U-Studio/main/docs/web-tanitim/images/features-link-checker.jpg" alt="M3U Studio Pro yüksek hızlı eşzamanlı link kontrolü ve açılmayan kanalları toplu temizleme">
+    <figcaption>Eşzamanlı çalışan link kontrol motoru: Çevrimiçi, Çevrimdışı, Zaman Aşımı ve Hata durumlarını anlık takip edin, açılmayanları tek tıkla silin.</figcaption>
+  </figure>
+
+  <div class="m3u-callout">
+    <strong>Akıcı Klavye Deneyimi:</strong> Bir kanalı <span class="m3u-kbd">Delete</span> tuşuyla sildiğinizde
+    M3U Studio Pro hemen alttaki kanalı otomatik olarak seçer ve aktif sütun sıralamanızı korur. Böylece fareye
+    dokunmadan peş peşe hızlı temizlik yapabilirsiniz.
+  </div>
+
+  <h2>VLC Oynatma ve Enigma2 FTP Buket Yöneticisi</h2>
+  <p>
+    Seçili bir kanala çift tıklayarak veya sağ tık menüsünden <strong>VLC Media Player</strong>'da anında test
+    edebilirsiniz (birden fazla kanal seçtiğinizde geçici oynatma listesi oluşturup VLC'de açar). Enigma2 tabanlı
+    uydu alıcıları için yerleşik <strong>FTP Buket Yöneticisi</strong> ile cihazdaki eski buketleri seçerek silebilir,
+    yalnızca istediğiniz grupları <code>.tv</code> buketi olarak yükleyebilir, <code>bouquets.tv</code> dosyasını
+    otomatik güncelleyip OpenWebif üzerinden buketleri yenileyebilirsiniz.
+  </p>
+
+  <figure class="m3u-figure">
+    <img src="https://raw.githubusercontent.com/edizdar/M3U-Studio/main/docs/web-tanitim/images/enigma2-vlc-integration.jpg" alt="M3U Studio Pro Enigma2 FTP buket aktarımı ve VLC Media Player entegrasyonu">
+    <figcaption>Enigma2 cihazlarına doğrudan FTP buket aktarımı, OpenWebif yenileme ve VLC ile tek tıkla yayın önizleme.</figcaption>
+  </figure>
+
+  <h2>Klasik C-M3U Editor ile Karşılaştırma</h2>
+  <div class="m3u-table-wrap">
+    <table class="m3u-table">
+      <thead>
+        <tr>
+          <th>Özellik</th>
+          <th>C-M3U Editor v2.0.0.2</th>
+          <th>M3U Studio Pro v1.0.0</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Geri Al / İleri Al (Undo / Redo)</td>
+          <td class="m3u-no">✗ Yok</td>
+          <td class="m3u-ok">✓ Tam Destek (Ctrl+Z / Ctrl+Y)</td>
+        </tr>
+        <tr>
+          <td>Türkçe Karakter (UTF-8 / Windows-1254)</td>
+          <td class="m3u-no">✗ Zaman zaman bozulur</td>
+          <td class="m3u-ok">✓ Otomatik algılama, sıfır kayıp</td>
+        </tr>
+        <tr>
+          <td>Tırnak İçi Virgül &amp; #EXTVLCOPT Koruma</td>
+          <td class="m3u-no">✗ Hatalı ayrıştırır / siler</td>
+          <td class="m3u-ok">✓ Eksiksiz korur</td>
+        </tr>
+        <tr>
+          <td>Açılmayanları Tek Tıkla Toplu Silme</td>
+          <td class="m3u-no">✗ Manuel</td>
+          <td class="m3u-ok">✓ Araç çubuğu &amp; hızlı filtre butonu</td>
+        </tr>
+        <tr>
+          <td>Silme Sonrası Alttakini Otomatik Seçme</td>
+          <td class="m3u-no">✗ Seçim kaybolur</td>
+          <td class="m3u-ok">✓ Otomatik seçer &amp; sıralamayı korur</td>
+        </tr>
+        <tr>
+          <td>URL / Xtream Codes Doğrudan Yükleme</td>
+          <td class="m3u-no">✗ Yok</td>
+          <td class="m3u-ok">✓ Dahili indirme aracı</td>
+        </tr>
+        <tr>
+          <td>Tekrar Eden Kanal Temizleyici &amp; Sağlık Raporu</td>
+          <td class="m3u-no">✗ Yok</td>
+          <td class="m3u-ok">✓ Var</td>
+        </tr>
+        <tr>
+          <td>Koyu / Açık Tema &amp; Açık Kaynak</td>
+          <td class="m3u-no">✗ Kapalı kaynak (2020)</td>
+          <td class="m3u-ok">✓ Koyu/Açık tema &amp; MIT Açık Kaynak</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h2>Sıkça Sorulan Sorular</h2>
+  <div class="m3u-faq">
+    <details>
+      <summary>Kurulum veya ekstra .NET paketi indirmem gerekiyor mu?</summary>
+      <p>Hayır. GitHub Releases sayfasından indireceğiniz <code>M3UStudio.exe</code> tek başına çalışan (self-contained) taşınabilir bir dosyadır. İndirip doğrudan çalıştırabilirsiniz.</p>
+    </details>
+    <details>
+      <summary>Ayarlarım nereye kaydediliyor?</summary>
+      <p>Tam taşınabilirlik için ayarlar <code>M3UStudio.exe</code> dosyasının hemen yanındaki <code>M3UStudio.settings.json</code> dosyasında saklanır. USB belleğe kopyalayıp başka bilgisayarda aynı ayarlarla kullanabilirsiniz.</p>
+    </details>
+    <details>
+      <summary>Uygulama içinde hazır IPTV kanalları bulunuyor mu?</summary>
+      <p>Hayır. M3U Studio Pro yalnızca kendi sahip olduğunuz oynatma listelerini düzenlemeniz için geliştirilmiş çevrimdışı bir editördür; hiçbir yayın veya kanal bağlantısı sunmaz.</p>
+    </details>
+  </div>
+
+  <div class="m3u-footer-box">
+    <div>
+      <h3>M3U Studio Pro'yu Hemen Deneyin</h3>
+      <p>
+        Geliştirici: <strong>Erol Dizdar</strong> —
+        <a href="https://www.eroldizdar.tr" target="_blank" rel="noopener">https://www.eroldizdar.tr</a>
+      </p>
+    </div>
+    <div class="m3u-cta-group" style="margin:0;">
       <a class="m3u-btn m3u-btn--primary" href="https://github.com/edizdar/M3U-Studio/releases/latest" target="_blank" rel="noopener">
-        ⬇ M3UStudio.exe İndir (v1.0.0)
+        ⬇ Ücretsiz İndir (v1.0.0)
       </a>
       <a class="m3u-btn m3u-btn--secondary" href="https://github.com/edizdar/M3U-Studio" target="_blank" rel="noopener">
-        GitHub Kaynak Kodlarını İncele
+        GitHub'da Yıldız Ver ★
       </a>
     </div>
+  </div>
 
-    <figure class="m3u-figure">
-      <img src="https://raw.githubusercontent.com/edizdar/M3U-Studio/main/docs/web-tanitim/images/hero-m3u-studio.jpg" alt="M3U Studio Pro koyu tema ana arayüz görünümü — grup paneli, kanal listesi ve detay düzenleyici" loading="eager">
-      <figcaption>M3U Studio Pro: Sol panelde grup yönetimi, ortada 60.000+ kanalı akıcı listeleyen sanallaştırmalı tablo ve sağda tekli/toplu kanal detay düzenleyicisi.</figcaption>
-    </figure>
-
-    <h2>Neden M3U Studio Pro?</h2>
-    <p>
-      Özellikle <strong>C-M3U Editor</strong> gibi yıllardır güncellenmeyen araçlar, 50.000+ kanallık güncel
-      IPTV listelerinde donma, Türkçe karakterleri (<code>ş, ğ, ı, İ, ö, ü, ç</code>) bozma, tırnak içinde virgül geçen
-      <code>#EXTINF</code> satırlarını hatalı bölme ve tek bir yanlış silmede <em>Geri Al</em> desteği sunmama gibi
-      can sıkıcı sorunlar çıkarabiliyor. <strong>M3U Studio Pro</strong>, bu sorunların tamamını kökten çözmek üzere
-      sıfırdan modern .NET 10 mimarisiyle tasarlandı.
-    </p>
-
-    <div class="m3u-grid">
-      <div class="m3u-card">
-        <h3>⚡ 60.000+ Kanalda Sıfır Donma</h3>
-        <p>Satır sanallaştırmalı (virtualized) tablo motoru ve sabit <code>Guid</code> kanal kimlikleri sayesinde sıralama, filtreleme ve kes/kopyala/yapıştır işlemleri anında ve hatasız çalışır.</p>
-      </div>
-      <div class="m3u-card">
-        <h3>🇹🇷 Kusursuz Türkçe &amp; Atomik Kayıt</h3>
-        <p>UTF-8 (BOM'lu/BOM'suz), UTF-16 ve Windows-1254 kodlamalarını otomatik tanır. Kayıt sırasında geçici dosya + <code>.bak</code> yedeği oluşturarak listenizin bozulmasını engeller.</p>
-      </div>
-      <div class="m3u-card">
-        <h3>↩️ Tam Geri Al / İleri Al</h3>
-        <p>Kanal silme, kes/yapıştır, toplu düzenleme, grup yeniden adlandırma/birleştirme ve bul/değiştir işlemlerinin tamamını <span class="m3u-kbd">Ctrl+Z</span> ile tek adımda geri alabilirsiniz.</p>
-      </div>
-      <div class="m3u-card">
-        <h3>📂 Çoklu Format &amp; Xtream Codes</h3>
-        <p><code>.m3u</code>, <code>.m3u8</code>, Enigma2 <code>.tv</code> ve SIPTV <code>.txt</code> dosyalarını açar, birleştirir, dönüştürür; ayrıca doğrudan URL veya Xtream Codes üzerinden liste indirir.</p>
-      </div>
-      <div class="m3u-card">
-        <h3>🔍 Önizlemeli &amp; Regex Bul/Değiştir</h3>
-        <p>Kanal adı, grup, link veya EPG alanlarında önek/sonek ekleme, boşluk temizleme ve Regex değiştirme işlemlerini uygulamadan önce canlı önizlemeyle görebilirsiniz.</p>
-      </div>
-      <div class="m3u-card">
-        <h3>🧹 Tekrar Temizleyici &amp; Sağlık Raporu</h3>
-        <p>Aynı URL veya aynı kanal adına sahip tekrarları tespit edip (çevrimiçi ya da logolu olanı koruyarak) temizler; hatalı satırları Sağlık Raporu'nda listeler.</p>
-      </div>
-    </div>
-
-    <h2>Akıllı Link Kontrolü ve Tek Tıkla Açılmayanları Silme</h2>
-    <p>
-      Eski link tarayıcılar yalnızca <code>HEAD</code> isteği gönderdiği için birçok IPTV sunucusunda çalışan kanalları
-      bile hatalı olarak çevrimdışı işaretler. M3U Studio Pro, akışı indirmeden <code>GET (ResponseHeadersRead)</code>
-      ve <code>rtsp/rtmp/mms</code> protokolleri için TCP soket kontrolü yapar. Tarama sırasında arayüz donmaz;
-      istediğiniz an <strong>Duraklat / Devam Et / Durdur</strong> yapabilir ve tek tıkla <strong>Açılmayanları Sil</strong>
-      düğmesiyle tüm ölü kanalları temizleyebilirsiniz.
-    </p>
-
-    <figure class="m3u-figure">
-      <img src="https://raw.githubusercontent.com/edizdar/M3U-Studio/main/docs/web-tanitim/images/features-link-checker.jpg" alt="M3U Studio Pro yüksek hızlı eşzamanlı link kontrolü ve açılmayan kanalları toplu temizleme" loading="lazy">
-      <figcaption>Eşzamanlı çalışan link kontrol motoru: Çevrimiçi, Çevrimdışı, Zaman Aşımı ve Hata durumlarını anlık takip edin, açılmayanları tek tıkla silin.</figcaption>
-    </figure>
-
-    <div class="m3u-callout">
-      <strong>Akıcı Klavye Deneyimi:</strong> Bir kanalı <span class="m3u-kbd">Delete</span> tuşuyla sildiğinizde
-      M3U Studio Pro hemen alttaki kanalı otomatik olarak seçer ve aktif sütun sıralamanızı korur. Böylece fareye
-      dokunmadan peş peşe hızlı temizlik yapabilirsiniz.
-    </div>
-
-    <h2>VLC Oynatma ve Enigma2 FTP Buket Yöneticisi</h2>
-    <p>
-      Seçili bir kanala çift tıklayarak veya sağ tık menüsünden <strong>VLC Media Player</strong>'da anında test
-      edebilirsiniz (birden fazla kanal seçtiğinizde geçici oynatma listesi oluşturup VLC'de açar). Enigma2 tabanlı
-      uydu alıcıları için yerleşik <strong>FTP Buket Yöneticisi</strong> ile cihazdaki eski buketleri seçerek silebilir,
-      yalnızca istediğiniz grupları <code>.tv</code> buketi olarak yükleyebilir, <code>bouquets.tv</code> dosyasını
-      otomatik güncelleyip OpenWebif üzerinden buketleri yenileyebilirsiniz.
-    </p>
-
-    <figure class="m3u-figure">
-      <img src="https://raw.githubusercontent.com/edizdar/M3U-Studio/main/docs/web-tanitim/images/enigma2-vlc-integration.jpg" alt="M3U Studio Pro Enigma2 FTP buket aktarımı ve VLC Media Player entegrasyonu" loading="lazy">
-      <figcaption>Enigma2 cihazlarına doğrudan FTP buket aktarımı, OpenWebif yenileme ve VLC ile tek tıkla yayın önizleme.</figcaption>
-    </figure>
-
-    <h2>Klasik C-M3U Editor ile Karşılaştırma</h2>
-    <div class="m3u-table-wrap">
-      <table class="m3u-table">
-        <thead>
-          <tr>
-            <th>Özellik</th>
-            <th>C-M3U Editor v2.0.0.2</th>
-            <th>M3U Studio Pro v1.0.0</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr>
-            <td>Geri Al / İleri Al (Undo / Redo)</td>
-            <td class="m3u-no">✗ Yok</td>
-            <td class="m3u-ok">✓ Tam Destek (Ctrl+Z / Ctrl+Y)</td>
-          </tr>
-          <tr>
-            <td>Türkçe Karakter (UTF-8 / Windows-1254)</td>
-            <td class="m3u-no">✗ Zaman zaman bozulur</td>
-            <td class="m3u-ok">✓ Otomatik algılama, sıfır kayıp</td>
-          </tr>
-          <tr>
-            <td>Tırnak İçi Virgül &amp; #EXTVLCOPT Koruma</td>
-            <td class="m3u-no">✗ Hatalı ayrıştırır / siler</td>
-            <td class="m3u-ok">✓ Eksiksiz korur</td>
-          </tr>
-          <tr>
-            <td>Açılmayanları Tek Tıkla Toplu Silme</td>
-            <td class="m3u-no">✗ Manuel</td>
-            <td class="m3u-ok">✓ Araç çubuğu &amp; hızlı filtre butonu</td>
-          </tr>
-          <tr>
-            <td>Silme Sonrası Alttakini Otomatik Seçme</td>
-            <td class="m3u-no">✗ Seçim kaybolur</td>
-            <td class="m3u-ok">✓ Otomatik seçer &amp; sıralamayı korur</td>
-          </tr>
-          <tr>
-            <td>URL / Xtream Codes Doğrudan Yükleme</td>
-            <td class="m3u-no">✗ Yok</td>
-            <td class="m3u-ok">✓ Dahili indirme aracı</td>
-          </tr>
-          <tr>
-            <td>Tekrar Eden Kanal Temizleyici &amp; Sağlık Raporu</td>
-            <td class="m3u-no">✗ Yok</td>
-            <td class="m3u-ok">✓ Var</td>
-          </tr>
-          <tr>
-            <td>Koyu / Açık Tema &amp; Açık Kaynak</td>
-            <td class="m3u-no">✗ Kapalı kaynak (2020)</td>
-            <td class="m3u-ok">✓ Koyu/Açık tema &amp; MIT Açık Kaynak</td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
-
-    <h2>Sıkça Sorulan Sorular</h2>
-    <div class="m3u-faq">
-      <details>
-        <summary>Kurulum veya ekstra .NET paketi indirmem gerekiyor mu?</summary>
-        <p>Hayır. GitHub Releases sayfasından indireceğiniz <code>M3UStudio.exe</code> tek başına çalışan (self-contained) taşınabilir bir dosyadır. İndirip doğrudan çalıştırabilirsiniz.</p>
-      </details>
-      <details>
-        <summary>Ayarlarım nereye kaydediliyor?</summary>
-        <p>Tam taşınabilirlik için ayarlar <code>M3UStudio.exe</code> dosyasının hemen yanındaki <code>M3UStudio.settings.json</code> dosyasında saklanır. USB belleğe kopyalayıp başka bilgisayarda aynı ayarlarla kullanabilirsiniz.</p>
-      </details>
-      <details>
-        <summary>Uygulama içinde hazır IPTV kanalları bulunuyor mu?</summary>
-        <p>Hayır. M3U Studio Pro yalnızca kendi sahip olduğunuz oynatma listelerini düzenlemeniz için geliştirilmiş çevrimdışı bir editördür; hiçbir yayın veya kanal bağlantısı sunmaz.</p>
-      </details>
-    </div>
-
-    <div class="m3u-footer-box">
-      <div>
-        <h3>M3U Studio Pro'yu Hemen Deneyin</h3>
-        <p>
-          Geliştirici: <strong>Erol Dizdar</strong> —
-          <a href="https://www.eroldizdar.tr" target="_blank" rel="noopener">https://www.eroldizdar.tr</a>
-        </p>
-      </div>
-      <div class="m3u-cta-group" style="margin:0;">
-        <a class="m3u-btn m3u-btn--primary" href="https://github.com/edizdar/M3U-Studio/releases/latest" target="_blank" rel="noopener">
-          ⬇ Ücretsiz İndir (v1.0.0)
-        </a>
-        <a class="m3u-btn m3u-btn--secondary" href="https://github.com/edizdar/M3U-Studio" target="_blank" rel="noopener">
-          GitHub'da Yıldız Ver ★
-        </a>
-      </div>
-    </div>
-
-    <p class="m3u-disclaimer">
-      © 2026 Erol Dizdar — MIT Lisansı ile açık kaynak olarak sunulmuştur.
-    </p>
-  </article>
-</body>
-</html>
+  <p class="m3u-disclaimer">
+    © 2026 Erol Dizdar — MIT Lisansı ile açık kaynak olarak sunulmuştur.
+  </p>
+</div>
