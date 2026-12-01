@@ -1,0 +1,66 @@
+<Window x:Class="M3UStudio.App.Views.UrlImportDialog"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="URL veya Xtream Codes'dan Liste Yükle"
+        Width="540" Height="370"
+        WindowStartupLocation="CenterOwner"
+        ResizeMode="NoResize"
+        ShowInTaskbar="False">
+    <Grid Margin="16">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <TabControl x:Name="Tabs">
+            <TabItem Header="Doğrudan M3U / M3U8 URL">
+                <StackPanel Margin="12">
+                    <TextBlock Text="Playlist URL (http:// veya https://):" Margin="0,0,0,6"/>
+                    <TextBox x:Name="TxtDirectUrl" Margin="0,0,0,12"/>
+                    <TextBlock Text="User-Agent:" Margin="0,0,0,6"/>
+                    <TextBox x:Name="TxtUserAgent" Margin="0,0,0,12"/>
+                    <CheckBox x:Name="ChkAppendDirect" Content="Mevcut listeyi silme, kanalları sonuna birleştir (İçe Aktar)"/>
+                </StackPanel>
+            </TabItem>
+            <TabItem Header="Xtream Codes Bağlantısı">
+                <Grid Margin="12">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="125"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+
+                    <TextBlock Grid.Row="0" Grid.Column="0" Text="Sunucu Adresi:" VerticalAlignment="Center" Margin="0,5"/>
+                    <TextBox x:Name="TxtXtreamHost" Grid.Row="0" Grid.Column="1" Margin="0,4"/>
+
+                    <TextBlock Grid.Row="1" Grid.Column="0" Text="Kullanıcı Adı:" VerticalAlignment="Center" Margin="0,5"/>
+                    <TextBox x:Name="TxtXtreamUser" Grid.Row="1" Grid.Column="1" Margin="0,4"/>
+
+                    <TextBlock Grid.Row="2" Grid.Column="0" Text="Şifre:" VerticalAlignment="Center" Margin="0,5"/>
+                    <PasswordBox x:Name="TxtXtreamPass" Grid.Row="2" Grid.Column="1" Margin="0,4"/>
+
+                    <TextBlock Grid.Row="3" Grid.Column="0" Text="Çıktı Formatı:" VerticalAlignment="Center" Margin="0,5"/>
+                    <ComboBox x:Name="CmbOutput" Grid.Row="3" Grid.Column="1" Margin="0,4">
+                        <ComboBoxItem Content="MPEG-TS (ts)" Tag="ts" IsSelected="True"/>
+                        <ComboBoxItem Content="HLS (m3u8)" Tag="m3u8"/>
+                    </ComboBox>
+
+                    <CheckBox x:Name="ChkAppendXtream" Grid.Row="4" Grid.Column="1" Margin="0,8,0,0"
+                              Content="Mevcut listeyi silme, kanalları sonuna birleştir"/>
+                </Grid>
+            </TabItem>
+        </TabControl>
+
+        <StackPanel Grid.Row="1" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,12,0,0">
+            <TextBlock x:Name="LblBusy" Text="" VerticalAlignment="Center" Margin="0,0,12,0" Foreground="{DynamicResource TextMutedBrush}"/>
+            <Button x:Name="BtnLoad" Content="İndir ve Aç" Style="{StaticResource PrimaryButton}" MinWidth="110" Margin="0,0,8,0" Click="BtnLoad_Click" IsDefault="True"/>
+            <Button Content="İptal" MinWidth="85" Click="BtnCancel_Click" IsCancel="True"/>
+        </StackPanel>
+    </Grid>
+</Window>

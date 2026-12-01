@@ -1,0 +1,63 @@
+<Window x:Class="M3UStudio.App.Views.DuplicateCleanerDialog"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Tekrar Eden Kanalları Bul ve Temizle"
+        Width="720" Height="540"
+        WindowStartupLocation="CenterOwner"
+        ResizeMode="CanResize"
+        ShowInTaskbar="False">
+    <Grid Margin="16">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <Grid Grid.Row="0">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+
+            <TextBlock Grid.Column="0" Text="Eşleşme Ölçütü:" VerticalAlignment="Center" Margin="0,0,8,0"/>
+            <ComboBox x:Name="CmbMatchMode" Grid.Column="1" Margin="0,0,12,0">
+                <ComboBoxItem Content="Normalize URL (http/https ve / farkını yoksay)" Tag="NormalizedUrl" IsSelected="True"/>
+                <ComboBoxItem Content="Birebir Aynı URL" Tag="ExactUrl"/>
+                <ComboBoxItem Content="Birebir Aynı Kanal Adı" Tag="ExactName"/>
+                <ComboBoxItem Content="Kanal Adı + Grup" Tag="NameAndGroup"/>
+            </ComboBox>
+
+            <TextBlock Grid.Column="2" Text="Hangisi Korunsun:" VerticalAlignment="Center" Margin="0,0,8,0"/>
+            <ComboBox x:Name="CmbKeep" Grid.Column="3" Margin="0,0,12,0">
+                <ComboBoxItem Content="Çevrimiçi / En Zengin Bilgiyi Koru" Tag="PreferOnline" IsSelected="True"/>
+                <ComboBoxItem Content="En Zengin Meta Veriyi Koru" Tag="PreferWithMetadata"/>
+                <ComboBoxItem Content="İlk Karşılaşılanı Koru" Tag="KeepFirst"/>
+                <ComboBoxItem Content="Son Karşılaşılanı Koru" Tag="KeepLast"/>
+            </ComboBox>
+
+            <Button Grid.Column="4" Content="Tara" Style="{StaticResource PrimaryButton}" MinWidth="85" Click="BtnScan_Click"/>
+        </Grid>
+
+        <TextBlock x:Name="LblSummary" Grid.Row="1" Margin="0,10,0,8" FontWeight="SemiBold"
+                   Text="Tekrar taraması yapmak için 'Tara' düğmesine tıklayın."/>
+
+        <DataGrid x:Name="GridDuplicates" Grid.Row="2" AutoGenerateColumns="False" IsReadOnly="True" CanUserAddRows="False">
+            <DataGrid.Columns>
+                <DataGridTextColumn Header="Korunan Kanal" Binding="{Binding KeptName}" Width="180"/>
+                <DataGridTextColumn Header="Grup" Binding="{Binding Group}" Width="130"/>
+                <DataGridTextColumn Header="Silinecek Tekrar" Binding="{Binding RemoveCount}" Width="110"/>
+                <DataGridTextColumn Header="Anahtar / URL" Binding="{Binding Key}" Width="*"/>
+            </DataGrid.Columns>
+        </DataGrid>
+
+        <StackPanel Grid.Row="3" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,12,0,0">
+            <Button x:Name="BtnSelectDupes" Content="Tekrarları Seç" Margin="0,0,8,0" Click="BtnSelect_Click" IsEnabled="False"/>
+            <Button x:Name="BtnDeleteDupes" Content="Tekrarları Sil (Geri Alınabilir)" Style="{StaticResource DangerButton}" Margin="0,0,8,0" Click="BtnDelete_Click" IsEnabled="False"/>
+            <Button Content="Kapat" MinWidth="85" Click="BtnClose_Click" IsCancel="True"/>
+        </StackPanel>
+    </Grid>
+</Window>

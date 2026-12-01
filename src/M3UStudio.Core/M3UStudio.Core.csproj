@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <RootNamespace>M3UStudio.Core</RootNamespace>
+    <AssemblyName>M3UStudio.Core</AssemblyName>
+    <Version>1.0.0</Version>
+    <Authors>Erol Dizdar</Authors>
+    <Company>Erol Dizdar (https://www.eroldizdar.tr)</Company>
+    <Copyright>Copyright © 2026 Erol Dizdar</Copyright>
+  </PropertyGroup>
+</Project>

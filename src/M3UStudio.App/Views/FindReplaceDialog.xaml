@@ -1,0 +1,87 @@
+<Window x:Class="M3UStudio.App.Views.FindReplaceDialog"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Bul ve Değiştir"
+        Width="680" Height="560"
+        WindowStartupLocation="CenterOwner"
+        ResizeMode="CanResize"
+        ShowInTaskbar="False">
+    <Grid Margin="16">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <Grid Grid.Row="0">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="120"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+            </Grid.RowDefinitions>
+
+            <TextBlock Grid.Row="0" Grid.Column="0" Text="Aranacak Metin:" VerticalAlignment="Center" Margin="0,5"/>
+            <TextBox x:Name="TxtFind" Grid.Row="0" Grid.Column="1" Margin="0,4" TextChanged="Input_Changed"/>
+
+            <TextBlock Grid.Row="1" Grid.Column="0" Text="Yeni Değer:" VerticalAlignment="Center" Margin="0,5"/>
+            <TextBox x:Name="TxtReplace" Grid.Row="1" Grid.Column="1" Margin="0,4" TextChanged="Input_Changed"/>
+
+            <TextBlock Grid.Row="2" Grid.Column="0" Text="Hedef Sütun:" VerticalAlignment="Center" Margin="0,5"/>
+            <ComboBox x:Name="CmbColumn" Grid.Row="2" Grid.Column="1" Margin="0,4" SelectionChanged="Input_Changed">
+                <ComboBoxItem Content="Kanal Adı (Name)" Tag="Name" IsSelected="True"/>
+                <ComboBoxItem Content="Grup (Group)" Tag="Group"/>
+                <ComboBoxItem Content="Link (URL)" Tag="Url"/>
+                <ComboBoxItem Content="tvg-id" Tag="TvgId"/>
+                <ComboBoxItem Content="tvg-name" Tag="TvgName"/>
+                <ComboBoxItem Content="tvg-logo" Tag="TvgLogo"/>
+                <ComboBoxItem Content="Tüm Metin Alanları" Tag="All"/>
+            </ComboBox>
+
+            <TextBlock Grid.Row="3" Grid.Column="0" Text="İşlem Türü:" VerticalAlignment="Center" Margin="0,5"/>
+            <ComboBox x:Name="CmbMode" Grid.Row="3" Grid.Column="1" Margin="0,4" SelectionChanged="Input_Changed">
+                <ComboBoxItem Content="Tümünü Değiştir" Tag="ReplaceAll" IsSelected="True"/>
+                <ComboBoxItem Content="İlk Eşleşmeyi Değiştir" Tag="ReplaceFirst"/>
+                <ComboBoxItem Content="Başına Ekle (Prefix)" Tag="Prefix"/>
+                <ComboBoxItem Content="Sonuna Ekle (Suffix)" Tag="Suffix"/>
+                <ComboBoxItem Content="Baştaki/Sondaki Boşlukları Temizle (Trim)" Tag="Trim"/>
+            </ComboBox>
+
+            <TextBlock Grid.Row="4" Grid.Column="0" Text="Kapsam / Seçenek:" VerticalAlignment="Center" Margin="0,5"/>
+            <WrapPanel Grid.Row="4" Grid.Column="1" Margin="0,6">
+                <ComboBox x:Name="CmbScope" Width="170" Margin="0,0,12,0" SelectionChanged="Input_Changed">
+                    <ComboBoxItem Content="Tüm Kanallar" Tag="All" IsSelected="True"/>
+                    <ComboBoxItem Content="Görünen (Filtreli)" Tag="Filtered"/>
+                    <ComboBoxItem Content="Seçili Kanallar" Tag="Selected"/>
+                </ComboBox>
+                <CheckBox x:Name="ChkCase" Content="Büyük/Küçük Harf Duyarlı" Margin="0,0,12,0" Checked="Input_Changed" Unchecked="Input_Changed"/>
+                <CheckBox x:Name="ChkRegex" Content="Regex Kullan" Checked="Input_Changed" Unchecked="Input_Changed"/>
+            </WrapPanel>
+        </Grid>
+
+        <DockPanel Grid.Row="1" Margin="0,12,0,6">
+            <TextBlock x:Name="LblPreviewInfo" Text="Önizleme hazır." FontWeight="SemiBold" VerticalAlignment="Center"/>
+            <Button Content="Önizlemeyi Güncelle" HorizontalAlignment="Right" Click="BtnPreview_Click"/>
+        </DockPanel>
+
+        <DataGrid x:Name="GridSamples" Grid.Row="2" AutoGenerateColumns="False" IsReadOnly="True" CanUserAddRows="False">
+            <DataGrid.Columns>
+                <DataGridTextColumn Header="Kanal" Binding="{Binding ChannelName}" Width="140"/>
+                <DataGridTextColumn Header="Alan" Binding="{Binding Field}" Width="75"/>
+                <DataGridTextColumn Header="Önce" Binding="{Binding Before}" Width="*"/>
+                <DataGridTextColumn Header="Sonra" Binding="{Binding After}" Width="*"/>
+            </DataGrid.Columns>
+        </DataGrid>
+
+        <StackPanel Grid.Row="3" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,12,0,0">
+            <Button x:Name="BtnApply" Content="Değişiklikleri Uygula" Style="{StaticResource PrimaryButton}" Margin="0,0,8,0" Click="BtnApply_Click"/>
+            <Button Content="Kapat" MinWidth="85" Click="BtnClose_Click" IsCancel="True"/>
+        </StackPanel>
+    </Grid>
+</Window>

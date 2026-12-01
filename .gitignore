@@ -1,0 +1,24 @@
+# .NET / Visual Studio
+bin/
+obj/
+publish/
+.vs/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+TestResults/
+*.trx
+*.coverage
+*.coveragexml
+
+# Runtime settings & backups
+*.settings.json
+*.bak
+*.tmp
+*.log
+
+# OS
+Thumbs.db
+Desktop.ini
+.DS_Store

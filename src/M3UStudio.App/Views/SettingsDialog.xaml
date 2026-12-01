@@ -1,0 +1,74 @@
+<Window x:Class="M3UStudio.App.Views.SettingsDialog"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Ayarlar"
+        Width="560" Height="490"
+        WindowStartupLocation="CenterOwner"
+        ResizeMode="NoResize"
+        ShowInTaskbar="False">
+    <Grid Margin="16">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <TabControl>
+            <TabItem Header="Genel ve Kayıt">
+                <StackPanel Margin="12">
+                    <TextBlock Text="Tema:" Margin="0,0,0,4"/>
+                    <ComboBox x:Name="CmbTheme" Width="200" HorizontalAlignment="Left" Margin="0,0,0,12">
+                        <ComboBoxItem Content="Koyu Tema (Dark)" Tag="Dark"/>
+                        <ComboBoxItem Content="Açık Tema (Light)" Tag="Light"/>
+                    </ComboBox>
+
+                    <CheckBox x:Name="ChkKeepSelection" Content="Sütun sıralamasından sonra seçimi koru" Margin="0,4"/>
+                    <CheckBox x:Name="ChkBackup" Content="Kaydederken otomatik .bak yedek dosyası oluştur" Margin="0,4"/>
+                    <CheckBox x:Name="ChkUtf8Bom" Content="UTF-8 BOM ile kaydet (eski oynatıcılarla uyumluluk için)" Margin="0,4"/>
+                    <CheckBox x:Name="ChkDoubleClickVlc" Content="Kanala çift tıklayınca VLC ile oynat" Margin="0,4"/>
+                </StackPanel>
+            </TabItem>
+
+            <TabItem Header="Link Kontrolü">
+                <Grid Margin="12">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="170"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+
+                    <TextBlock Grid.Row="0" Grid.Column="0" Text="Eşzamanlı Bağlantı (1-100):" VerticalAlignment="Center" Margin="0,6"/>
+                    <TextBox x:Name="TxtConcurrency" Grid.Row="0" Grid.Column="1" Margin="0,5"/>
+
+                    <TextBlock Grid.Row="1" Grid.Column="0" Text="Zaman Aşımı (saniye):" VerticalAlignment="Center" Margin="0,6"/>
+                    <TextBox x:Name="TxtTimeout" Grid.Row="1" Grid.Column="1" Margin="0,5"/>
+
+                    <TextBlock Grid.Row="2" Grid.Column="0" Text="Varsayılan User-Agent:" VerticalAlignment="Center" Margin="0,6"/>
+                    <TextBox x:Name="TxtUserAgent" Grid.Row="2" Grid.Column="1" Margin="0,5"/>
+
+                    <CheckBox x:Name="ChkIgnoreSsl" Grid.Row="3" Grid.Column="1" Content="Self-signed / geçersiz SSL sertifikalarını yoksay" Margin="0,10,0,0"/>
+                </Grid>
+            </TabItem>
+
+            <TabItem Header="Oynatıcı (VLC)">
+                <StackPanel Margin="12">
+                    <TextBlock Text="Medya Oynatıcı Yürütülebilir Dosyası (vlc.exe / mpv.exe):" Margin="0,0,0,6"/>
+                    <DockPanel Margin="0,0,0,10">
+                        <Button DockPanel.Dock="Right" Content="Gözat..." Margin="8,0,0,0" Click="BtnBrowsePlayer_Click"/>
+                        <TextBox x:Name="TxtPlayerPath"/>
+                    </DockPanel>
+                    <Button Content="VLC'yi Otomatik Bul" HorizontalAlignment="Left" Click="BtnAutoVlc_Click"/>
+                </StackPanel>
+            </TabItem>
+        </TabControl>
+
+        <StackPanel Grid.Row="1" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,12,0,0">
+            <Button Content="Kaydet" Style="{StaticResource PrimaryButton}" MinWidth="95" Margin="0,0,8,0" Click="BtnSave_Click" IsDefault="True"/>
+            <Button Content="İptal" MinWidth="85" Click="BtnCancel_Click" IsCancel="True"/>
+        </StackPanel>
+    </Grid>
+</Window>
