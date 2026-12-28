@@ -11,12 +11,13 @@ public partial class App : Application
     protected override void OnStartup(StartupEventArgs e)
     {
         Settings = AppSettingsService.Load();
+        LocalizationManager.SetLanguage(Settings.Language);
         ThemeManager.ApplyTheme(Settings.Theme);
 
         DispatcherUnhandledException += (_, args) =>
         {
             MessageBox.Show(
-                $"Beklenmeyen bir hata oluştu:\n{args.Exception.Message}",
+                $"{LocalizationManager.T("Beklenmeyen bir hata oluştu:", "An unexpected error occurred:")}\n{args.Exception.Message}",
                 "M3U Studio Pro",
                 MessageBoxButton.OK,
                 MessageBoxImage.Error);

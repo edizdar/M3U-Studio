@@ -1,0 +1,64 @@
+<Window x:Class="M3UStudio.App.Views.MergePlaylistsDialog"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Oynatma Listelerini Birleştir — M3U Studio Pro"
+        Background="{DynamicResource WindowBgBrush}"
+        Foreground="{DynamicResource TextPrimaryBrush}"
+        FontFamily="Segoe UI" FontSize="12.5"
+        Width="600" Height="450"
+        MinWidth="480" MinHeight="380"
+        WindowStartupLocation="CenterOwner"
+        ShowInTaskbar="False">
+    <Grid Margin="16">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <TextBlock x:Name="LblHeader" Grid.Row="0" Margin="0,0,0,8" TextWrapping="Wrap"
+                   Foreground="{DynamicResource TextMutedBrush}"
+                   Text="Birleştirmek istediğiniz M3U, M3U8, Enigma2 (.tv) veya TXT dosyalarını ekleyin ve sırasını ayarlayın."/>
+
+        <Grid Grid.Row="1">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="8"/>
+                <ColumnDefinition Width="120"/>
+            </Grid.ColumnDefinitions>
+
+            <ListBox x:Name="LstFiles" Grid.Column="0" SelectionMode="Single"/>
+
+            <StackPanel Grid.Column="2">
+                <Button x:Name="BtnAddFiles" Content="+ Dosya Ekle" Style="{StaticResource PrimaryButton}" Margin="0,0,0,6" Click="BtnAddFiles_Click"/>
+                <Button x:Name="BtnRemoveFile" Content="Listeden Kaldır" Margin="0,0,0,10" Click="BtnRemoveFile_Click"/>
+                <Button x:Name="BtnMoveUp" Content="▲ Yukarı" Margin="0,0,0,6" Click="BtnMoveUp_Click"/>
+                <Button x:Name="BtnMoveDown" Content="▼ Aşağı" Margin="0,0,0,6" Click="BtnMoveDown_Click"/>
+                <Button x:Name="BtnClear" Content="Temizle" Margin="0,4,0,0" Click="BtnClear_Click"/>
+            </StackPanel>
+        </Grid>
+
+        <Border Grid.Row="2" Background="{DynamicResource SurfaceBgBrush}" BorderBrush="{DynamicResource BorderBrushTheme}"
+                BorderThickness="1" CornerRadius="6" Padding="10" Margin="0,10,0,10">
+            <StackPanel>
+                <CheckBox x:Name="ChkAppendCurrent" Content="Mevcut açık listenin sonuna ekle (işaretli değilse yeni liste oluşturur)"
+                          IsChecked="True" Margin="0,0,0,6"/>
+                <CheckBox x:Name="ChkSkipDuplicates" Content="Tekrar eden yayın linklerini (URL) otomatik atla"
+                          IsChecked="True" Margin="0,0,0,6"/>
+                <CheckBox x:Name="ChkUseFileNameAsGroup" Content="Grupsuz kanallara kaynak dosya adını grup olarak ata"
+                          IsChecked="False"/>
+            </StackPanel>
+        </Border>
+
+        <DockPanel Grid.Row="3">
+            <TextBlock x:Name="LblCount" DockPanel.Dock="Left" VerticalAlignment="Center"
+                       Foreground="{DynamicResource TextMutedBrush}" Text="0 dosya seçili"/>
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                <Button x:Name="BtnCancel" Content="İptal" MinWidth="85" Margin="0,0,8,0" IsCancel="True" Click="BtnCancel_Click"/>
+                <Button x:Name="BtnMerge" Content="Listeleri Birleştir" Style="{StaticResource PrimaryButton}" MinWidth="135"
+                        IsDefault="True" Click="BtnMerge_Click"/>
+            </StackPanel>
+        </DockPanel>
+    </Grid>
+</Window>

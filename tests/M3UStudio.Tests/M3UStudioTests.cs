@@ -221,4 +221,63 @@ public class M3UStudioTests
         int actual = remainingCount == 0 ? -1 : Math.Clamp(anchorIndex, 0, remainingCount - 1);
         Assert.Equal(expected, actual);
     }
+
+    [Fact]
+    public void ChannelOrderHelper_MoveUpDownTopBottom_WorksCorrectly()
+    {
+        var a = new ChannelItem { Name = "A" };
+        var b = new ChannelItem { Name = "B" };
+        var c = new ChannelItem { Name = "C" };
+        var d = new ChannelItem { Name = "D" };
+        var list = new List<ChannelItem> { a, b, c, d };
+
+        var movedUp = ChannelOrderHelper.MoveChannels(list, new[] { c.Id }, ChannelMoveMode.Up);
+        Assert.NotNull(movedUp);
+        Assert.Equal(new[] { "A", "C", "B", "D" }, movedUp.Select(x => x.Name));
+
+        var movedDown = ChannelOrderHelper.MoveChannels(list, new[] { b.Id }, ChannelMoveMode.Down);
+        Assert.NotNull(movedDown);
+        Assert.Equal(new[] { "A", "C", "B", "D" }, movedDown.Select(x => x.Name));
+
+        var movedTop = ChannelOrderHelper.MoveChannels(list, new[] { c.Id, d.Id }, ChannelMoveMode.Top);
+        Assert.NotNull(movedTop);
+        Assert.Equal(new[] { "C", "D", "A", "B" }, movedTop.Select(x => x.Name));
+
+        var movedBottom = ChannelOrderHelper.MoveChannels(list, new[] { a.Id }, ChannelMoveMode.Bottom);
+        Assert.NotNull(movedBottom);
+        Assert.Equal(new[] { "B", "C", "D", "A" }, movedBottom.Select(x => x.Name));
+
+        // Boundary no-op
+        Assert.Null(ChannelOrderHelper.MoveChannels(list, new[] { a.Id }, ChannelMoveMode.Up));
+        Assert.Null(ChannelOrderHelper.MoveChannels(list, new[] { d.Id }, ChannelMoveMode.Down));
+    }
+
+    [Fact]
+    public void ChannelOrderHelper_MoveRelativeTo_And_CommitVisibleOrder()
+    {
+        var a = new ChannelItem { Name = "A" };
+        var b = new ChannelItem { Name = "B" };
+        var c = new ChannelItem { Name = "C" };
+        var d = new ChannelItem { Name = "D" };
+        var list = new List<ChannelItem> { a, b, c, d };
+
+        var afterC = ChannelOrderHelper.MoveChannelsRelativeTo(list, new[] { a.Id }, c.Id, insertAfter: true);
+        Assert.NotNull(afterC);
+        Assert.Equal(new[] { "B", "C", "A", "D" }, afterC.Select(x => x.Name));
+
+        // Filtered view: only A and D visible, reversed to D, A
+        var committed = ChannelOrderHelper.CommitVisibleOrder(list, new[] { d, a });
+        Assert.Equal(new[] { "D", "B", "C", "A" }, committed.Select(x => x.Name));
+    }
+
+    [Theory]
+    [InlineData("v1.1.0", "1.0.0", 1)]
+    [InlineData("1.0.0", "1.0.0", 0)]
+    [InlineData("1.0.9", "v1.1.0", -1)]
+    [InlineData("v2.0.0-beta.1", "1.9.9", 1)]
+    public void UpdateCheckerService_CompareVersions_Works(string left, string right, int expectedSign)
+    {
+        int actual = Math.Sign(UpdateCheckerService.CompareVersions(left, right));
+        Assert.Equal(expectedSign, actual);
+    }
 }

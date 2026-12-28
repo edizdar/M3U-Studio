@@ -39,6 +39,15 @@ public partial class MainWindow : Window
     private ListSortDirection? _activeSortDirection;
     private bool _suppressSelectionUpdate;
     private bool _suppressGroupSelection;
+    private bool _suppressQuickSortSync;
+    private bool _groupsPanelVisible = true;
+    private bool _detailsPanelVisible = true;
+    private bool _userToggledDetailsPanel;
+    private GridLength _lastLeftWidth = new(235);
+    private GridLength _lastRightWidth = new(310);
+
+    private Point _dragStartPoint;
+    private bool _isDraggingRow;
 
     private CancellationTokenSource? _scanCts;
     private PauseGate? _scanPauseGate;
@@ -47,6 +56,8 @@ public partial class MainWindow : Window
     public MainWindow()
     {
         InitializeComponent();
+
+        FitWindowToWorkArea();
 
         GridChannels.ItemsSource = _visibleChannels;
 
@@ -58,10 +69,30 @@ public partial class MainWindow : Window
         };
 
         _undoRedo.StateChanged += (_, _) => UpdateUndoRedoButtons();
+        LocalizationManager.LanguageChanged += OnLanguageChanged;
 
         Closing += MainWindow_Closing;
+        Loaded += MainWindow_Loaded;
         RefreshRecentMenu();
+        ApplyLocalization();
         RefreshAllUi();
+    }
+
+    private void FitWindowToWorkArea()
+    {
+        var workArea = SystemParameters.WorkArea;
+        if (workArea.Width <= 0 || workArea.Height <= 0) return;
+
+        Width = Math.Max(MinWidth, Math.Min(Width, workArea.Width * 0.94));
+        Height = Math.Max(MinHeight, Math.Min(Height, workArea.Height * 0.92));
+
+        Left = workArea.Left + (workArea.Width - Width) / 2;
+        Top = workArea.Top + (workArea.Height - Height) / 2;
+    }
+
+    private async void MainWindow_Loaded(object sender, RoutedEventArgs e)
+    {
+        await CheckForUpdatesSilentlyAsync();
     }
 
     private void MainWindow_Closing(object? sender, CancelEventArgs e)
@@ -71,7 +102,84 @@ public partial class MainWindow : Window
             e.Cancel = true;
             return;
         }
+        LocalizationManager.LanguageChanged -= OnLanguageChanged;
         _scanCts?.Cancel();
+    }
+
+    private void OnLanguageChanged(object? sender, EventArgs e)
+    {
+        ApplyLocalization();
+        RefreshGroupsList();
+        UpdateUndoRedoButtons();
+        UpdateTitleAndStatus();
+    }
+
+    private void Window_SizeChanged(object sender, SizeChangedEventArgs e)
+    {
+        if (!IsLoaded) return;
+        if (!_userToggledDetailsPanel)
+        {
+            bool shouldShowDetails = ActualWidth >= 1060;
+            if (shouldShowDetails != _detailsPanelVisible)
+            {
+                SetDetailsPanelVisible(shouldShowDetails);
+            }
+        }
+    }
+
+    private void SetGroupsPanelVisible(bool visible)
+    {
+        _groupsPanelVisible = visible;
+        MiToggleGroupsPanel.IsChecked = visible;
+        if (visible)
+        {
+            BorderLeftPanel.Visibility = Visibility.Visible;
+            SplitterLeft.Visibility = Visibility.Visible;
+            ColLeft.MinWidth = 160;
+            ColLeft.Width = _lastLeftWidth.Value > 100 ? _lastLeftWidth : new GridLength(235);
+            ColLeftSplitter.Width = new GridLength(5);
+        }
+        else
+        {
+            if (ColLeft.ActualWidth > 100) _lastLeftWidth = new GridLength(ColLeft.ActualWidth);
+            BorderLeftPanel.Visibility = Visibility.Collapsed;
+            SplitterLeft.Visibility = Visibility.Collapsed;
+            ColLeft.MinWidth = 0;
+            ColLeft.Width = new GridLength(0);
+            ColLeftSplitter.Width = new GridLength(0);
+        }
+    }
+
+    private void SetDetailsPanelVisible(bool visible)
+    {
+        _detailsPanelVisible = visible;
+        MiToggleDetailsPanel.IsChecked = visible;
+        if (visible)
+        {
+            BorderRightPanel.Visibility = Visibility.Visible;
+            SplitterRight.Visibility = Visibility.Visible;
+            ColRight.MinWidth = 240;
+            ColRight.Width = _lastRightWidth.Value > 160 ? _lastRightWidth : new GridLength(310);
+            ColRightSplitter.Width = new GridLength(5);
+        }
+        else
+        {
+            if (ColRight.ActualWidth > 160) _lastRightWidth = new GridLength(ColRight.ActualWidth);
+            BorderRightPanel.Visibility = Visibility.Collapsed;
+            SplitterRight.Visibility = Visibility.Collapsed;
+            ColRight.MinWidth = 0;
+            ColRight.Width = new GridLength(0);
+            ColRightSplitter.Width = new GridLength(0);
+        }
+    }
+
+    private void MenuToggleGroupsPanel_Click(object sender, RoutedEventArgs e)
+        => SetGroupsPanelVisible(!_groupsPanelVisible);
+
+    private void MenuToggleDetailsPanel_Click(object sender, RoutedEventArgs e)
+    {
+        _userToggledDetailsPanel = true;
+        SetDetailsPanelVisible(!_detailsPanelVisible);
     }
 
     // -------------------------------------------------------------------------
@@ -213,6 +321,7 @@ public partial class MainWindow : Window
                 ApplyCurrentSort(filtered);
                 _hasActiveSort = true;
                 BtnCommitSort.Visibility = Visibility.Visible;
+                BtnClearSort.Visibility = Visibility.Visible;
                 foreach (var col in GridChannels.Columns)
                 {
                     col.SortDirection = string.Equals(col.SortMemberPath, _activeSortPath, StringComparison.Ordinal)
@@ -224,12 +333,14 @@ public partial class MainWindow : Window
             {
                 _hasActiveSort = false;
                 BtnCommitSort.Visibility = Visibility.Collapsed;
+                BtnClearSort.Visibility = Visibility.Collapsed;
                 foreach (var col in GridChannels.Columns)
                 {
                     col.SortDirection = null;
                 }
             }
 
+            SyncQuickSortCombo();
             _visibleChannels.ReplaceAll(filtered);
 
             if (selectedIds.Count > 0)
@@ -273,10 +384,10 @@ public partial class MainWindow : Window
     private void UpdateTitleAndStatus()
     {
         string fileLabel = string.IsNullOrEmpty(_document.FilePath)
-            ? "Yeni Liste"
+            ? LocalizationManager.T("Yeni Liste", "New Playlist")
             : Path.GetFileName(_document.FilePath);
         string dirty = _document.IsDirty ? " *" : string.Empty;
-        Title = $"M3U Studio Pro — {fileLabel}{dirty}";
+        Title = $"M3U Studio Pro v{UpdateCheckerService.CurrentVersionText} — {fileLabel}{dirty}";
 
         int total = _document.Channels.Count;
         int visible = _visibleChannels.Count;
@@ -285,15 +396,17 @@ public partial class MainWindow : Window
         int online = _document.Channels.Count(c => c.LinkStatus == LinkCheckStatus.Online);
         int offline = _document.Channels.Count(c => c.LinkStatus is LinkCheckStatus.Offline or LinkCheckStatus.Timeout or LinkCheckStatus.Error);
 
-        LblStatusBar.Text =
-            $"Toplam: {total:N0}   |   Görünen: {visible:N0}   |   Seçili: {selected:N0}   |   Dahil: {included:N0}   |   " +
-            $"Çevrimiçi: {online:N0}   |   Çevrimdışı: {offline:N0}   |   Kodlama: {_document.DetectedEncoding}";
+        LblStatusBar.Text = LocalizationManager.T(
+            $"Toplam: {total:N0} | Görünen: {visible:N0} | Seçili: {selected:N0} | Dahil: {included:N0} | Çevrimiçi: {online:N0} | Çevrimdışı: {offline:N0} | {_document.DetectedEncoding}",
+            $"Total: {total:N0} | Visible: {visible:N0} | Selected: {selected:N0} | Included: {included:N0} | Online: {online:N0} | Offline: {offline:N0} | {_document.DetectedEncoding}");
 
         BtnDeleteOfflineToolbar.IsEnabled = offline > 0;
         BtnDeleteOfflineToolbar.ToolTip = offline > 0
-            ? $"Tüm Çevrimdışı, Zaman Aşımı ve Hatalı kanalları toplu sil ({offline:N0} kanal)"
-            : "Silinecek çevrimdışı/hatalı kanal yok";
-        BtnDeleteOfflineQuick.Content = $"Açılmayanları Sil ({offline:N0})";
+            ? LocalizationManager.T(
+                $"Tüm Çevrimdışı, Zaman Aşımı ve Hatalı kanalları toplu sil ({offline:N0} kanal)",
+                $"Delete all Offline, Timeout and Error channels ({offline:N0})")
+            : LocalizationManager.T("Silinecek çevrimdışı/hatalı kanal yok", "No offline/error channels to delete");
+        BtnDeleteOfflineQuick.Content = LocalizationManager.T($"Açılmayanları Sil ({offline:N0})", $"Delete Offline ({offline:N0})");
         BtnDeleteOfflineQuick.Visibility = offline > 0 ? Visibility.Visible : Visibility.Collapsed;
     }
 
@@ -547,31 +660,98 @@ public partial class MainWindow : Window
     {
         if (!_hasActiveSort) return;
 
-        // If viewing all channels, visible order becomes full order; if filtered, reorder those slots in-place
-        var newOrder = new List<ChannelItem>(_document.Channels);
-        if (_visibleChannels.Count == _document.Channels.Count)
-        {
-            newOrder = _visibleChannels.ToList();
-        }
-        else
-        {
-            var visibleSet = _visibleChannels.Select(c => c.Id).ToHashSet();
-            int visIdx = 0;
-            for (int i = 0; i < newOrder.Count; i++)
-            {
-                if (visibleSet.Contains(newOrder[i].Id))
-                {
-                    newOrder[i] = _visibleChannels[visIdx++];
-                }
-            }
-        }
-
+        var newOrder = ChannelOrderHelper.CommitVisibleOrder(_document.Channels, _visibleChannels);
         var selectedIds = GetSelectedChannels().Select(c => c.Id).ToList();
         _activeSortPath = null;
         _activeSortDirection = null;
         _undoRedo.Execute(new ReorderChannelsCommand(_document.Channels, newOrder, "Sıralamayı Kalıcı Yap"));
         MarkDirty();
         RefreshAllUi(selectedIds);
+    }
+
+    private void BtnClearSort_Click(object sender, RoutedEventArgs e)
+    {
+        _activeSortPath = null;
+        _activeSortDirection = null;
+        ApplyFilters(preserveSelection: true);
+    }
+
+    private void CmbQuickSort_SelectionChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (!IsLoaded || _suppressQuickSortSync) return;
+        if (CmbQuickSort.SelectedItem is not ComboBoxItem item) return;
+        string tag = item.Tag?.ToString() ?? "Default";
+
+        switch (tag)
+        {
+            case "Name_Asc":
+                _activeSortPath = "Name";
+                _activeSortDirection = ListSortDirection.Ascending;
+                break;
+            case "Name_Desc":
+                _activeSortPath = "Name";
+                _activeSortDirection = ListSortDirection.Descending;
+                break;
+            case "Group_Asc":
+                _activeSortPath = "Group";
+                _activeSortDirection = ListSortDirection.Ascending;
+                break;
+            case "Group_Desc":
+                _activeSortPath = "Group";
+                _activeSortDirection = ListSortDirection.Descending;
+                break;
+            case "LinkStatus_Asc":
+                _activeSortPath = "LinkStatus";
+                _activeSortDirection = ListSortDirection.Ascending;
+                break;
+            case "LatencyMs_Asc":
+                _activeSortPath = "LatencyMs";
+                _activeSortDirection = ListSortDirection.Ascending;
+                break;
+            default:
+                _activeSortPath = null;
+                _activeSortDirection = null;
+                break;
+        }
+
+        ApplyFilters(preserveSelection: App.Settings.KeepSelectionAfterSort);
+    }
+
+    private void SyncQuickSortCombo()
+    {
+        string targetTag = (_activeSortPath, _activeSortDirection) switch
+        {
+            ("Name", ListSortDirection.Ascending) => "Name_Asc",
+            ("Name", ListSortDirection.Descending) => "Name_Desc",
+            ("Group", ListSortDirection.Ascending) => "Group_Asc",
+            ("Group", ListSortDirection.Descending) => "Group_Desc",
+            ("LinkStatus", ListSortDirection.Ascending) => "LinkStatus_Asc",
+            ("LatencyMs", ListSortDirection.Ascending) => "LatencyMs_Asc",
+            (null, _) => "Default",
+            _ => string.Empty
+        };
+
+        _suppressQuickSortSync = true;
+        try
+        {
+            if (string.IsNullOrEmpty(targetTag))
+            {
+                CmbQuickSort.SelectedIndex = -1;
+                return;
+            }
+            foreach (var obj in CmbQuickSort.Items)
+            {
+                if (obj is ComboBoxItem cbi && string.Equals(cbi.Tag?.ToString(), targetTag, StringComparison.Ordinal))
+                {
+                    CmbQuickSort.SelectedItem = cbi;
+                    break;
+                }
+            }
+        }
+        finally
+        {
+            _suppressQuickSortSync = false;
+        }
     }
 
     // -------------------------------------------------------------------------
@@ -989,11 +1169,150 @@ public partial class MainWindow : Window
 
     private void GridChannels_PreviewKeyDown(object sender, KeyEventArgs e)
     {
-        if (e.Key == Key.Delete && !IsTextInputFocused())
+        if (IsTextInputFocused()) return;
+
+        if (e.Key == Key.Delete)
         {
             DeleteSelected();
             e.Handled = true;
+            return;
         }
+
+        if (e.Key == Key.Escape)
+        {
+            ClearSelection();
+            e.Handled = true;
+            return;
+        }
+
+        if (e.Key == Key.Space)
+        {
+            ToggleSelectedIncluded();
+            e.Handled = true;
+            return;
+        }
+
+        if (Keyboard.Modifiers == ModifierKeys.Alt)
+        {
+            Key actualKey = e.Key == Key.System ? e.SystemKey : e.Key;
+            switch (actualKey)
+            {
+                case Key.Up:
+                    MoveSelectedChannels(ChannelMoveMode.Up);
+                    e.Handled = true;
+                    break;
+                case Key.Down:
+                    MoveSelectedChannels(ChannelMoveMode.Down);
+                    e.Handled = true;
+                    break;
+                case Key.Home:
+                    MoveSelectedChannels(ChannelMoveMode.Top);
+                    e.Handled = true;
+                    break;
+                case Key.End:
+                    MoveSelectedChannels(ChannelMoveMode.Bottom);
+                    e.Handled = true;
+                    break;
+            }
+        }
+    }
+
+    private void ClearSelection()
+    {
+        GridChannels.UnselectAll();
+        UpdateDetailsPanel();
+        UpdateTitleAndStatus();
+    }
+
+    private void ToggleSelectedIncluded()
+    {
+        var selected = GetSelectedChannels();
+        if (selected.Count == 0) return;
+        bool targetState = !selected.All(c => c.IsIncluded);
+        SetChannelsIncluded(selected, targetState, targetState ? "Seçilileri Dahil Et" : "Seçilileri Hariç Tut");
+    }
+
+    private void GridChannels_PreviewMouseLeftButtonDown(object sender, MouseButtonEventArgs e)
+    {
+        _dragStartPoint = e.GetPosition(GridChannels);
+        _isDraggingRow = false;
+    }
+
+    private void GridChannels_PreviewMouseMove(object sender, MouseEventArgs e)
+    {
+        if (e.LeftButton != MouseButtonState.Pressed || _isDraggingRow) return;
+
+        // Ignore drags starting on checkboxes, headers, scrollbars, or resize grips
+        if (e.OriginalSource is DependencyObject dep)
+        {
+            if (FindParent<CheckBox>(dep) != null ||
+                FindParent<System.Windows.Controls.Primitives.DataGridColumnHeader>(dep) != null ||
+                FindParent<System.Windows.Controls.Primitives.ScrollBar>(dep) != null)
+            {
+                return;
+            }
+            if (FindParent<DataGridRow>(dep) == null) return;
+        }
+
+        Point current = e.GetPosition(GridChannels);
+        Vector diff = _dragStartPoint - current;
+        if (Math.Abs(diff.X) < SystemParameters.MinimumHorizontalDragDistance &&
+            Math.Abs(diff.Y) < SystemParameters.MinimumVerticalDragDistance)
+        {
+            return;
+        }
+
+        var selectedIds = GetSelectedChannels().Select(c => c.Id).ToList();
+        if (selectedIds.Count == 0) return;
+
+        _isDraggingRow = true;
+        try
+        {
+            var data = new DataObject("M3UStudioChannelIds", selectedIds);
+            DragDrop.DoDragDrop(GridChannels, data, DragDropEffects.Move);
+        }
+        finally
+        {
+            _isDraggingRow = false;
+        }
+    }
+
+    private void GridChannels_DragOver(object sender, DragEventArgs e)
+    {
+        if (e.Data.GetDataPresent("M3UStudioChannelIds"))
+        {
+            e.Effects = DragDropEffects.Move;
+            e.Handled = true;
+        }
+    }
+
+    private void GridChannels_Drop(object sender, DragEventArgs e)
+    {
+        if (!e.Data.GetDataPresent("M3UStudioChannelIds")) return;
+        e.Handled = true;
+
+        if (e.Data.GetData("M3UStudioChannelIds") is not List<Guid> draggedIds || draggedIds.Count == 0) return;
+        if (e.OriginalSource is not DependencyObject dep) return;
+        var targetRow = FindParent<DataGridRow>(dep);
+        if (targetRow?.Item is not ChannelItem targetItem) return;
+
+        Point dropPos = e.GetPosition(targetRow);
+        bool insertAfter = dropPos.Y >= targetRow.ActualHeight / 2.0;
+
+        // If a column sort is active, commit it first so drag reordering works visibly
+        var baseList = _hasActiveSort
+            ? ChannelOrderHelper.CommitVisibleOrder(_document.Channels, _visibleChannels)
+            : _document.Channels;
+
+        var reordered = ChannelOrderHelper.MoveChannelsRelativeTo(baseList, draggedIds, targetItem.Id, insertAfter);
+        if (reordered == null) return;
+
+        _activeSortPath = null;
+        _activeSortDirection = null;
+        _undoRedo.Execute(new ReorderChannelsCommand(_document.Channels, reordered, "Sürükle-Bırak Sıralama"));
+        MarkDirty();
+        RefreshAllUi(draggedIds);
+        ScrollFirstSelectedIntoView();
     }
 
     private void CutSelected()
@@ -1102,57 +1421,59 @@ public partial class MainWindow : Window
         });
     }
 
-    private void MoveSelectedChannels(int mode) // -1 up, +1 down, -999 top, +999 bottom
+    private void MoveSelectedChannels(ChannelMoveMode mode)
     {
         var selectedIds = GetSelectedChannels().Select(c => c.Id).ToHashSet();
         if (selectedIds.Count == 0) return;
 
-        var list = new List<ChannelItem>(_document.Channels);
-        if (mode == -1)
+        // Fix: if a column sort is active, commit visible order first so the move is immediately visible
+        IReadOnlyList<ChannelItem> baseList = _hasActiveSort
+            ? ChannelOrderHelper.CommitVisibleOrder(_document.Channels, _visibleChannels)
+            : _document.Channels;
+
+        var reordered = ChannelOrderHelper.MoveChannels(baseList, selectedIds, mode);
+        if (reordered == null)
         {
-            for (int i = 1; i < list.Count; i++)
+            if (_hasActiveSort)
             {
-                if (selectedIds.Contains(list[i].Id) && !selectedIds.Contains(list[i - 1].Id))
-                {
-                    (list[i], list[i - 1]) = (list[i - 1], list[i]);
-                }
+                _activeSortPath = null;
+                _activeSortDirection = null;
+                _undoRedo.Execute(new ReorderChannelsCommand(_document.Channels, baseList.ToList(), "Sıralamayı Kalıcı Yap"));
+                MarkDirty();
+                RefreshAllUi(selectedIds);
             }
-        }
-        else if (mode == 1)
-        {
-            for (int i = list.Count - 2; i >= 0; i--)
-            {
-                if (selectedIds.Contains(list[i].Id) && !selectedIds.Contains(list[i + 1].Id))
-                {
-                    (list[i], list[i + 1]) = (list[i + 1], list[i]);
-                }
-            }
-        }
-        else if (mode == -999)
-        {
-            var sel = list.Where(c => selectedIds.Contains(c.Id)).ToList();
-            var rest = list.Where(c => !selectedIds.Contains(c.Id)).ToList();
-            list = sel.Concat(rest).ToList();
-        }
-        else if (mode == 999)
-        {
-            var sel = list.Where(c => selectedIds.Contains(c.Id)).ToList();
-            var rest = list.Where(c => !selectedIds.Contains(c.Id)).ToList();
-            list = rest.Concat(sel).ToList();
+            return;
         }
 
-        _undoRedo.Execute(new ReorderChannelsCommand(_document.Channels, list, "Kanal Sırasını Değiştir"));
+        _activeSortPath = null;
+        _activeSortDirection = null;
+        _undoRedo.Execute(new ReorderChannelsCommand(_document.Channels, reordered, "Kanal Sırasını Değiştir"));
         MarkDirty();
         RefreshAllUi(selectedIds);
+        ScrollFirstSelectedIntoView();
+    }
+
+    private void ScrollFirstSelectedIntoView()
+    {
+        if (GridChannels.SelectedItems.Count > 0 && GridChannels.SelectedItems[0] is ChannelItem first)
+        {
+            GridChannels.ScrollIntoView(first);
+        }
     }
 
     private void SetSelectedIncluded(bool included)
     {
         var selected = GetSelectedChannels();
         if (selected.Count == 0) return;
+        SetChannelsIncluded(selected, included, included ? "Seçilileri Dahil Et" : "Seçilileri Hariç Tut");
+    }
+
+    private void SetChannelsIncluded(IReadOnlyList<ChannelItem> targets, bool included, string undoLabel)
+    {
+        if (targets.Count == 0) return;
 
         var changes = new List<(ChannelItem, ChannelSnapshot, ChannelSnapshot)>();
-        foreach (var ch in selected)
+        foreach (var ch in targets)
         {
             if (ch.IsIncluded == included) continue;
             var before = ChannelSnapshot.From(ch);
@@ -1160,9 +1481,9 @@ public partial class MainWindow : Window
         }
 
         if (changes.Count == 0) return;
-        _undoRedo.Execute(new EditChannelsCommand(changes, included ? "Seçilileri Dahil Et" : "Seçilileri Hariç Tut"));
+        _undoRedo.Execute(new EditChannelsCommand(changes, undoLabel));
         MarkDirty();
-        RefreshAllUi(selected.Select(c => c.Id).ToList());
+        RefreshAllUi(GetSelectedChannels().Select(c => c.Id).ToList());
     }
 
     // -------------------------------------------------------------------------
@@ -1352,6 +1673,59 @@ public partial class MainWindow : Window
         }
     }
 
+    private void MenuMergePlaylists_Click(object sender, RoutedEventArgs e)
+    {
+        var dlg = new MergePlaylistsDialog(
+            hasCurrentChannels: _document.Channels.Count > 0,
+            existingUrls: _document.Channels.Select(c => c.Url))
+        {
+            Owner = this
+        };
+
+        if (dlg.ShowDialog() != true || dlg.MergedChannels.Count == 0) return;
+
+        if (dlg.AppendToCurrent)
+        {
+            var cmd = new InsertChannelsCommand(
+                _document.Channels,
+                dlg.MergedChannels,
+                _document.Channels.Count,
+                LocalizationManager.T(
+                    $"Listeleri Birleştir ({dlg.MergedChannels.Count} kanal)",
+                    $"Merge Playlists ({dlg.MergedChannels.Count} channels)"));
+            _undoRedo.Execute(cmd);
+            MarkDirty();
+            RefreshAllUi(dlg.MergedChannels.Select(c => c.Id).ToList());
+        }
+        else if (ConfirmDiscardIfDirty())
+        {
+            _document = new PlaylistDocument
+            {
+                Channels = dlg.MergedChannels.ToList(),
+                IsDirty = true
+            };
+            _undoRedo.Clear();
+            _selectedGroupKey = AllGroupsKey;
+            _activeSortPath = null;
+            _activeSortDirection = null;
+            RefreshAllUi();
+        }
+
+        string skippedNote = dlg.SkippedDuplicates > 0
+            ? LocalizationManager.T(
+                $"\nAtlanan tekrar link sayısı: {dlg.SkippedDuplicates:N0}",
+                $"\nSkipped duplicate URLs: {dlg.SkippedDuplicates:N0}")
+            : string.Empty;
+
+        MessageBox.Show(
+            LocalizationManager.T(
+                $"{dlg.FileCount} dosyadan {dlg.MergedChannels.Count:N0} kanal birleştirildi.{skippedNote}",
+                $"Merged {dlg.MergedChannels.Count:N0} channels from {dlg.FileCount} file(s).{skippedNote}"),
+            LocalizationManager.T("Birleştirme Tamamlandı", "Merge Completed"),
+            MessageBoxButton.OK,
+            MessageBoxImage.Information);
+    }
+
     private void MenuSave_Click(object sender, RoutedEventArgs e) => SaveDocument(forceSaveAs: false);
     private void MenuSaveAs_Click(object sender, RoutedEventArgs e) => SaveDocument(forceSaveAs: true);
     private void MenuSaveIncluded_Click(object sender, RoutedEventArgs e) => SaveDocument(forceSaveAs: true, onlyIncluded: true);
@@ -1414,6 +1788,11 @@ public partial class MainWindow : Window
     private void MenuDelete_Click(object sender, RoutedEventArgs e) => DeleteSelected();
 
     private void MenuSelectAll_Click(object sender, RoutedEventArgs e) => GridChannels.SelectAll();
+    private void MenuClearSelection_Click(object sender, RoutedEventArgs e) => ClearSelection();
+    private void MenuIncludeAllVisible_Click(object sender, RoutedEventArgs e)
+        => SetChannelsIncluded(_visibleChannels.ToList(), true, LocalizationManager.T("Görünenlerin Tümünü Dahil Et", "Include All Visible"));
+    private void MenuExcludeAllVisible_Click(object sender, RoutedEventArgs e)
+        => SetChannelsIncluded(_visibleChannels.ToList(), false, LocalizationManager.T("Görünenlerin Tümünü Hariç Tut", "Exclude All Visible"));
 
     private void MenuInvertSelection_Click(object sender, RoutedEventArgs e)
     {
@@ -1440,10 +1819,10 @@ public partial class MainWindow : Window
 
     private void MenuIncludeSelected_Click(object sender, RoutedEventArgs e) => SetSelectedIncluded(true);
     private void MenuExcludeSelected_Click(object sender, RoutedEventArgs e) => SetSelectedIncluded(false);
-    private void MenuMoveUp_Click(object sender, RoutedEventArgs e) => MoveSelectedChannels(-1);
-    private void MenuMoveDown_Click(object sender, RoutedEventArgs e) => MoveSelectedChannels(1);
-    private void MenuMoveTop_Click(object sender, RoutedEventArgs e) => MoveSelectedChannels(-999);
-    private void MenuMoveBottom_Click(object sender, RoutedEventArgs e) => MoveSelectedChannels(999);
+    private void MenuMoveUp_Click(object sender, RoutedEventArgs e) => MoveSelectedChannels(ChannelMoveMode.Up);
+    private void MenuMoveDown_Click(object sender, RoutedEventArgs e) => MoveSelectedChannels(ChannelMoveMode.Down);
+    private void MenuMoveTop_Click(object sender, RoutedEventArgs e) => MoveSelectedChannels(ChannelMoveMode.Top);
+    private void MenuMoveBottom_Click(object sender, RoutedEventArgs e) => MoveSelectedChannels(ChannelMoveMode.Bottom);
 
     private void ContextAssignGroup_Click(object sender, RoutedEventArgs e)
     {
@@ -1666,6 +2045,184 @@ public partial class MainWindow : Window
         App.Settings.Theme = ThemeManager.CurrentTheme == "Dark" ? "Light" : "Dark";
         ThemeManager.ApplyTheme(App.Settings.Theme);
         AppSettingsService.Save(App.Settings);
+    }
+
+    private void MenuToggleLanguage_Click(object sender, RoutedEventArgs e)
+    {
+        LocalizationManager.ToggleLanguage();
+        App.Settings.Language = LocalizationManager.CurrentLanguage;
+        AppSettingsService.Save(App.Settings);
+    }
+
+    private async void MenuCheckUpdates_Click(object sender, RoutedEventArgs e)
+    {
+        var result = await UpdateCheckerService.CheckForUpdatesAsync();
+        if (result.IsError)
+        {
+            MessageBox.Show(
+                LocalizationManager.T(
+                    "Güncelleme sunucusuna ulaşılamadı. İnternet bağlantınızı kontrol edin.",
+                    "Could not reach update server. Check your internet connection."),
+                LocalizationManager.T("Güncelleme Kontrolü", "Update Check"),
+                MessageBoxButton.OK,
+                MessageBoxImage.Information);
+            return;
+        }
+
+        if (result.IsUpdateAvailable)
+        {
+            var answer = MessageBox.Show(
+                LocalizationManager.T(
+                    $"Yeni bir sürüm mevcut: v{result.LatestVersion}\nMevcut sürüm: v{result.CurrentVersion}\n\nİndirme sayfasını açmak istiyor musunuz?",
+                    $"New version available: v{result.LatestVersion}\nCurrent version: v{result.CurrentVersion}\n\nOpen the download page?"),
+                LocalizationManager.T("Güncelleme Mevcut", "Update Available"),
+                MessageBoxButton.YesNo,
+                MessageBoxImage.Information);
+
+            if (answer == MessageBoxResult.Yes)
+            {
+                OpenExternalUrl(result.ReleaseUrl);
+            }
+        }
+        else
+        {
+            MessageBox.Show(
+                LocalizationManager.T(
+                    $"Uygulamanız güncel (v{result.CurrentVersion}).",
+                    $"You are up to date (v{result.CurrentVersion})."),
+                LocalizationManager.T("Güncelleme Kontrolü", "Update Check"),
+                MessageBoxButton.OK,
+                MessageBoxImage.Information);
+        }
+    }
+
+    private async Task CheckForUpdatesSilentlyAsync()
+    {
+        var result = await UpdateCheckerService.CheckForUpdatesAsync();
+        if (result.IsError || !result.IsUpdateAvailable) return;
+
+        var answer = MessageBox.Show(
+            LocalizationManager.T(
+                $"M3U Studio Pro için yeni bir sürüm mevcut: v{result.LatestVersion}\n(Mevcut sürüm: v{result.CurrentVersion})\n\nİndirme sayfasını açmak ister misiniz?",
+                $"A new version of M3U Studio Pro is available: v{result.LatestVersion}\n(Current version: v{result.CurrentVersion})\n\nDo you want to open the download page?"),
+            LocalizationManager.T("Güncelleme Mevcut", "Update Available"),
+            MessageBoxButton.YesNo,
+            MessageBoxImage.Information);
+
+        if (answer == MessageBoxResult.Yes)
+        {
+            OpenExternalUrl(result.ReleaseUrl);
+        }
+    }
+
+    private void StatusLink_RequestNavigate(object sender, System.Windows.Navigation.RequestNavigateEventArgs e)
+    {
+        OpenExternalUrl(e.Uri.AbsoluteUri);
+        e.Handled = true;
+    }
+
+    private void ApplyLocalization()
+    {
+        bool en = LocalizationManager.IsEnglish;
+
+        MenuFile.Header = en ? "_File" : "_Dosya";
+        MiNew.Header = en ? "New Playlist" : "Yeni Liste";
+        MiOpen.Header = en ? "Open File (M3U / M3U8 / TV / TXT)..." : "Dosya Aç (M3U / M3U8 / TV / TXT)...";
+        MiOpenUrl.Header = en ? "Open from URL / Xtream Codes..." : "URL / Xtream Codes'dan Aç...";
+        MiImport.Header = en ? "Import File..." : "Dosyayı İçe Aktar...";
+        MiMergePlaylists.Header = en ? "Merge Multiple Playlists..." : "Birden Fazla Listeyi Birleştir...";
+        MenuRecent.Header = en ? "Recent Files" : "Son Dosyalar";
+        MiSave.Header = en ? "Save" : "Kaydet";
+        MiSaveAs.Header = en ? "Save As..." : "Farklı Kaydet...";
+        MiSaveIncluded.Header = en ? "Save Included Only..." : "Sadece Dahil Olanları Kaydet...";
+        MiSplitByGroup.Header = en ? "Export Split by Group..." : "Gruplara Bölerek Dışa Aktar...";
+        MiExit.Header = en ? "Exit" : "Çıkış";
+
+        MenuEdit.Header = en ? "_Edit" : "_Düzenle";
+        MiAddChannel.Header = en ? "Add New Channel..." : "Yeni Kanal Ekle...";
+        MiCut.Header = en ? "Cut" : "Kes";
+        MiCopy.Header = en ? "Copy" : "Kopyala";
+        MiPaste.Header = en ? "Paste" : "Yapıştır";
+        MiDelete.Header = en ? "Delete Selected Channels" : "Seçili Kanalları Sil";
+        MiSelectAll.Header = en ? "Select All" : "Tümünü Seç";
+        MiClearSelection.Header = en ? "Clear Selection" : "Seçimi Kaldır";
+        MiInvertSelection.Header = en ? "Invert Selection" : "Seçimi Tersine Çevir";
+        MiIncludeAll.Header = en ? "Include All Visible (Check)" : "Tümünü Dahil Et (İşaretle)";
+        MiExcludeAll.Header = en ? "Exclude All Visible (Uncheck)" : "Tüm İşaretleri Kaldır (Hariç Tut)";
+        MiIncludeSelected.Header = en ? "Include Selected" : "Seçilileri Dahil Et";
+        MiExcludeSelected.Header = en ? "Exclude Selected" : "Seçilileri Hariç Tut";
+        MiMoveUp.Header = en ? "Move Up" : "Yukarı Taşı";
+        MiMoveDown.Header = en ? "Move Down" : "Aşağı Taşı";
+        MiMoveTop.Header = en ? "Move to Top" : "En Üste Taşı";
+        MiMoveBottom.Header = en ? "Move to Bottom" : "En Alta Taşı";
+        MiFindReplace.Header = en ? "Find and Replace..." : "Bul ve Değiştir...";
+
+        MenuTools.Header = en ? "_Tools" : "_Araçlar";
+        MiCheckSelected.Header = en ? "Check Selected Links" : "Seçili Linkleri Kontrol Et";
+        MiCheckVisible.Header = en ? "Check Visible Links" : "Tüm Görünen Linkleri Kontrol Et";
+        MiCheckAll.Header = en ? "Check All Links" : "Tüm Listeyi Kontrol Et";
+        MiDuplicates.Header = en ? "Find and Clean Duplicates..." : "Tekrar Eden Kanalları Bul ve Temizle...";
+        MiSelectOffline.Header = en ? "Select Offline / Error Channels" : "Çevrimdışı / Hatalı Kanalları Seç";
+        MiDeleteOffline.Header = en ? "Delete Offline Channels" : "Çevrimdışı Kanalları Sil";
+        MiHealthReport.Header = en ? "Playlist Health Report..." : "Liste Sağlık Raporu...";
+        MiPlayVlc.Header = en ? "Play in VLC Media Player" : "VLC Media Player'da Oynat";
+
+        MenuEnigma2.Header = "_Enigma2";
+        MiEnigma2Ftp.Header = en ? "FTP Bouquet Manager..." : "FTP Buket Yöneticisi...";
+
+        MenuView.Header = en ? "_View" : "_Görünüm";
+        MiToggleGroupsPanel.Header = en ? "Show Groups Panel" : "Gruplar Panelini Göster";
+        MiToggleDetailsPanel.Header = en ? "Show Details Panel" : "Detay Panelini Göster";
+        MiToggleTheme.Header = en ? "Toggle Dark / Light Theme" : "Koyu / Açık Tema Değiştir";
+        MiToggleLanguage.Header = en ? "Language: Switch TR / EN" : "Dil: TR / EN Değiştir";
+        MiSettings.Header = en ? "Settings..." : "Ayarlar...";
+
+        MenuHelp.Header = en ? "_Help" : "_Yardım";
+        MiCheckUpdates.Header = en ? "Check for Updates..." : "Güncellemeleri Kontrol Et...";
+        MiWebsite.Header = en ? "Website (eroldizdar.tr)" : "Web Sitesi (eroldizdar.tr)";
+        MiGitHub.Header = en ? "GitHub Repository" : "GitHub Deposu";
+        MiAbout.Header = en ? "About..." : "Hakkında...";
+
+        BtnOpen.Content = en ? "Open" : "Aç";
+        BtnUrl.Content = "URL / Xtream";
+        BtnImport.Content = en ? "Import" : "İçe Aktar";
+        BtnMerge.Content = en ? "Merge" : "Birleştir";
+        BtnSave.Content = en ? "Save" : "Kaydet";
+        BtnUndo.Content = en ? "Undo" : "Geri Al";
+        BtnRedo.Content = en ? "Redo" : "İleri Al";
+        BtnAdd.Content = en ? "+ Add" : "+ Ekle";
+        BtnCut.Content = en ? "Cut" : "Kes";
+        BtnCopy.Content = en ? "Copy" : "Kopyala";
+        BtnPaste.Content = en ? "Paste" : "Yapıştır";
+        BtnDelete.Content = en ? "Delete" : "Sil";
+        BtnFindReplace.Content = en ? "Find/Replace" : "Bul/Değiştir";
+        BtnDuplicates.Content = en ? "Duplicates" : "Tekrarlar";
+        BtnHealthReport.Content = en ? "Health" : "Sağlık";
+        BtnCheckSelected.Content = en ? "Check Sel." : "Seçili Kontrol";
+        BtnCheckAll.Content = en ? "Check All" : "Tümünü Kontrol";
+        BtnDeleteOfflineToolbar.Content = en ? "Delete Offline" : "Açılmayanları Sil";
+        BtnPlayVlc.Content = "VLC";
+        BtnEnigma2.Content = "Enigma2";
+        BtnToggleGroups.Content = en ? "Groups" : "Gruplar";
+        BtnToggleDetails.Content = en ? "Details" : "Detaylar";
+        BtnTheme.Content = en ? "Theme" : "Tema";
+        BtnLanguage.Content = en ? "EN / TR" : "TR / EN";
+
+        LblGroupsTitle.Text = en ? "Groups" : "Gruplar";
+        BtnClearSearch.Content = en ? "Clear" : "Temizle";
+        RbAll.Content = en ? "All" : "Tümü";
+        RbIncluded.Content = en ? "Included" : "Dahil";
+        RbOnline.Content = en ? "Online" : "Çevrimiçi";
+        RbOffline.Content = en ? "Offline / Error" : "Çevrimdışı / Hatalı";
+        BtnClearSort.Content = en ? "Reset Sort" : "Sıralamayı Sıfırla";
+        BtnCommitSort.Content = en ? "Commit Sort" : "Sıralamayı Kalıcı Yap";
+
+        BtnSelAll.Content = en ? "Select All" : "Tümünü Seç";
+        BtnSelClear.Content = en ? "Clear Sel." : "Seçimi Kaldır";
+        BtnSelInvert.Content = en ? "Invert" : "Ters Çevir";
+        BtnIncAll.Content = en ? "Include All" : "Tümünü Dahil";
+        BtnExcAll.Content = en ? "Exclude All" : "Tümünü Hariç";
+        BtnStopScan.Content = en ? "Stop" : "Durdur";
     }
 
     private void MenuSettings_Click(object sender, RoutedEventArgs e)

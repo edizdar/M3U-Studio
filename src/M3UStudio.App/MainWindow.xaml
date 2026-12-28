@@ -3,12 +3,16 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:helpers="clr-namespace:M3UStudio.App.Helpers"
         Title="M3U Studio Pro"
-        Width="1420" Height="860"
-        MinWidth="1020" MinHeight="640"
+        Background="{DynamicResource WindowBgBrush}"
+        Foreground="{DynamicResource TextPrimaryBrush}"
+        FontFamily="Segoe UI" FontSize="12.5"
+        Width="1360" Height="820"
+        MinWidth="820" MinHeight="520"
         WindowStartupLocation="CenterScreen"
         AllowDrop="True"
         Drop="Window_Drop"
-        DragOver="Window_DragOver">
+        DragOver="Window_DragOver"
+        SizeChanged="Window_SizeChanged">
     <Window.Resources>
         <helpers:StatusToBrushConverter x:Key="StatusToBrushConverter"/>
     </Window.Resources>
@@ -53,118 +57,134 @@
 
         <!-- Menu Bar -->
         <Menu Grid.Row="0">
-            <MenuItem Header="_Dosya">
-                <MenuItem Header="Yeni Liste" InputGestureText="Ctrl+N" Click="MenuNew_Click"/>
-                <MenuItem Header="Dosya Aç (M3U / M3U8 / TV / TXT)..." InputGestureText="Ctrl+O" Click="MenuOpen_Click"/>
-                <MenuItem Header="URL / Xtream Codes'dan Aç..." Click="MenuOpenUrl_Click"/>
-                <MenuItem Header="Dosyayı İçe Aktar / Birleştir..." Click="MenuImport_Click"/>
+            <MenuItem x:Name="MenuFile" Header="_Dosya">
+                <MenuItem x:Name="MiNew" Header="Yeni Liste" InputGestureText="Ctrl+N" Click="MenuNew_Click"/>
+                <MenuItem x:Name="MiOpen" Header="Dosya Aç (M3U / M3U8 / TV / TXT)..." InputGestureText="Ctrl+O" Click="MenuOpen_Click"/>
+                <MenuItem x:Name="MiOpenUrl" Header="URL / Xtream Codes'dan Aç..." Click="MenuOpenUrl_Click"/>
+                <MenuItem x:Name="MiImport" Header="Dosyayı İçe Aktar..." Click="MenuImport_Click"/>
+                <MenuItem x:Name="MiMergePlaylists" Header="Birden Fazla Listeyi Birleştir..." Click="MenuMergePlaylists_Click"/>
                 <MenuItem x:Name="MenuRecent" Header="Son Dosyalar"/>
                 <Separator/>
-                <MenuItem Header="Kaydet" InputGestureText="Ctrl+S" Click="MenuSave_Click"/>
-                <MenuItem Header="Farklı Kaydet..." InputGestureText="Ctrl+Shift+S" Click="MenuSaveAs_Click"/>
-                <MenuItem Header="Sadece Dahil Olanları Kaydet..." Click="MenuSaveIncluded_Click"/>
-                <MenuItem Header="Gruplara Bölerek Dışa Aktar..." Click="MenuSplitByGroup_Click"/>
+                <MenuItem x:Name="MiSave" Header="Kaydet" InputGestureText="Ctrl+S" Click="MenuSave_Click"/>
+                <MenuItem x:Name="MiSaveAs" Header="Farklı Kaydet..." InputGestureText="Ctrl+Shift+S" Click="MenuSaveAs_Click"/>
+                <MenuItem x:Name="MiSaveIncluded" Header="Sadece Dahil Olanları Kaydet..." Click="MenuSaveIncluded_Click"/>
+                <MenuItem x:Name="MiSplitByGroup" Header="Gruplara Bölerek Dışa Aktar..." Click="MenuSplitByGroup_Click"/>
                 <Separator/>
-                <MenuItem Header="Çıkış" InputGestureText="Alt+F4" Click="MenuExit_Click"/>
+                <MenuItem x:Name="MiExit" Header="Çıkış" InputGestureText="Alt+F4" Click="MenuExit_Click"/>
             </MenuItem>
 
-            <MenuItem Header="_Düzenle">
+            <MenuItem x:Name="MenuEdit" Header="_Düzenle">
                 <MenuItem x:Name="MiUndo" Header="Geri Al" InputGestureText="Ctrl+Z" Click="MenuUndo_Click"/>
                 <MenuItem x:Name="MiRedo" Header="İleri Al" InputGestureText="Ctrl+Y" Click="MenuRedo_Click"/>
                 <Separator/>
-                <MenuItem Header="Yeni Kanal Ekle..." Click="MenuAddChannel_Click"/>
-                <MenuItem Header="Kes" InputGestureText="Ctrl+X" Click="MenuCut_Click"/>
-                <MenuItem Header="Kopyala" InputGestureText="Ctrl+C" Click="MenuCopy_Click"/>
-                <MenuItem Header="Yapıştır" InputGestureText="Ctrl+V" Click="MenuPaste_Click"/>
-                <MenuItem Header="Seçili Kanalları Sil" InputGestureText="Delete" Click="MenuDelete_Click"/>
+                <MenuItem x:Name="MiAddChannel" Header="Yeni Kanal Ekle..." Click="MenuAddChannel_Click"/>
+                <MenuItem x:Name="MiCut" Header="Kes" InputGestureText="Ctrl+X" Click="MenuCut_Click"/>
+                <MenuItem x:Name="MiCopy" Header="Kopyala" InputGestureText="Ctrl+C" Click="MenuCopy_Click"/>
+                <MenuItem x:Name="MiPaste" Header="Yapıştır" InputGestureText="Ctrl+V" Click="MenuPaste_Click"/>
+                <MenuItem x:Name="MiDelete" Header="Seçili Kanalları Sil" InputGestureText="Delete" Click="MenuDelete_Click"/>
                 <Separator/>
-                <MenuItem Header="Tümünü Seç" Click="MenuSelectAll_Click"/>
-                <MenuItem Header="Seçimi Tersine Çevir" Click="MenuInvertSelection_Click"/>
-                <MenuItem Header="Seçilileri Dahil Et" Click="MenuIncludeSelected_Click"/>
-                <MenuItem Header="Seçilileri Hariç Tut" Click="MenuExcludeSelected_Click"/>
+                <MenuItem x:Name="MiSelectAll" Header="Tümünü Seç" InputGestureText="Ctrl+A" Click="MenuSelectAll_Click"/>
+                <MenuItem x:Name="MiClearSelection" Header="Seçimi Kaldır" InputGestureText="Esc" Click="MenuClearSelection_Click"/>
+                <MenuItem x:Name="MiInvertSelection" Header="Seçimi Tersine Çevir" Click="MenuInvertSelection_Click"/>
                 <Separator/>
-                <MenuItem Header="Yukarı Taşı" Click="MenuMoveUp_Click"/>
-                <MenuItem Header="Aşağı Taşı" Click="MenuMoveDown_Click"/>
-                <MenuItem Header="En Üste Taşı" Click="MenuMoveTop_Click"/>
-                <MenuItem Header="En Alta Taşı" Click="MenuMoveBottom_Click"/>
+                <MenuItem x:Name="MiIncludeAll" Header="Tümünü Dahil Et (İşaretle)" Click="MenuIncludeAllVisible_Click"/>
+                <MenuItem x:Name="MiExcludeAll" Header="Tüm İşaretleri Kaldır (Hariç Tut)" Click="MenuExcludeAllVisible_Click"/>
+                <MenuItem x:Name="MiIncludeSelected" Header="Seçilileri Dahil Et" Click="MenuIncludeSelected_Click"/>
+                <MenuItem x:Name="MiExcludeSelected" Header="Seçilileri Hariç Tut" Click="MenuExcludeSelected_Click"/>
                 <Separator/>
-                <MenuItem Header="Bul ve Değiştir..." InputGestureText="Ctrl+H" Click="MenuFindReplace_Click"/>
+                <MenuItem x:Name="MiMoveUp" Header="Yukarı Taşı" InputGestureText="Alt+Yukarı" Click="MenuMoveUp_Click"/>
+                <MenuItem x:Name="MiMoveDown" Header="Aşağı Taşı" InputGestureText="Alt+Aşağı" Click="MenuMoveDown_Click"/>
+                <MenuItem x:Name="MiMoveTop" Header="En Üste Taşı" InputGestureText="Alt+Home" Click="MenuMoveTop_Click"/>
+                <MenuItem x:Name="MiMoveBottom" Header="En Alta Taşı" InputGestureText="Alt+End" Click="MenuMoveBottom_Click"/>
+                <Separator/>
+                <MenuItem x:Name="MiFindReplace" Header="Bul ve Değiştir..." InputGestureText="Ctrl+H" Click="MenuFindReplace_Click"/>
             </MenuItem>
 
-            <MenuItem Header="_Araçlar">
-                <MenuItem Header="Seçili Linkleri Kontrol Et" Click="MenuCheckSelected_Click"/>
-                <MenuItem Header="Tüm Görünen Linkleri Kontrol Et" Click="MenuCheckVisible_Click"/>
-                <MenuItem Header="Tüm Listeyi Kontrol Et" Click="MenuCheckAll_Click"/>
+            <MenuItem x:Name="MenuTools" Header="_Araçlar">
+                <MenuItem x:Name="MiCheckSelected" Header="Seçili Linkleri Kontrol Et" Click="MenuCheckSelected_Click"/>
+                <MenuItem x:Name="MiCheckVisible" Header="Tüm Görünen Linkleri Kontrol Et" Click="MenuCheckVisible_Click"/>
+                <MenuItem x:Name="MiCheckAll" Header="Tüm Listeyi Kontrol Et" Click="MenuCheckAll_Click"/>
                 <Separator/>
-                <MenuItem Header="Tekrar Eden Kanalları Bul ve Temizle..." Click="MenuDuplicates_Click"/>
-                <MenuItem Header="Çevrimdışı / Hatalı Kanalları Seç" Click="MenuSelectOffline_Click"/>
-                <MenuItem Header="Çevrimdışı Kanalları Sil" Click="MenuDeleteOffline_Click"/>
-                <MenuItem Header="Liste Sağlık Raporu..." Click="MenuHealthReport_Click"/>
+                <MenuItem x:Name="MiDuplicates" Header="Tekrar Eden Kanalları Bul ve Temizle..." Click="MenuDuplicates_Click"/>
+                <MenuItem x:Name="MiSelectOffline" Header="Çevrimdışı / Hatalı Kanalları Seç" Click="MenuSelectOffline_Click"/>
+                <MenuItem x:Name="MiDeleteOffline" Header="Çevrimdışı Kanalları Sil" Click="MenuDeleteOffline_Click"/>
+                <MenuItem x:Name="MiHealthReport" Header="Liste Sağlık Raporu..." Click="MenuHealthReport_Click"/>
                 <Separator/>
-                <MenuItem Header="VLC Media Player'da Oynat" Click="MenuPlayVlc_Click"/>
+                <MenuItem x:Name="MiPlayVlc" Header="VLC Media Player'da Oynat" Click="MenuPlayVlc_Click"/>
             </MenuItem>
 
-            <MenuItem Header="_Enigma2">
-                <MenuItem Header="FTP Buket Yöneticisi..." Click="MenuEnigma2_Click"/>
+            <MenuItem x:Name="MenuEnigma2" Header="_Enigma2">
+                <MenuItem x:Name="MiEnigma2Ftp" Header="FTP Buket Yöneticisi..." Click="MenuEnigma2_Click"/>
             </MenuItem>
 
-            <MenuItem Header="_Görünüm">
-                <MenuItem Header="Koyu / Açık Tema Değiştir" Click="MenuToggleTheme_Click"/>
-                <MenuItem Header="Ayarlar..." Click="MenuSettings_Click"/>
-            </MenuItem>
-
-            <MenuItem Header="_Yardım">
-                <MenuItem Header="Web Sitesi (eroldizdar.tr)" Click="MenuOpenWebsite_Click"/>
-                <MenuItem Header="GitHub Deposu" Click="MenuOpenGitHub_Click"/>
+            <MenuItem x:Name="MenuView" Header="_Görünüm">
+                <MenuItem x:Name="MiToggleGroupsPanel" Header="Gruplar Panelini Göster" IsCheckable="True" IsChecked="True" Click="MenuToggleGroupsPanel_Click"/>
+                <MenuItem x:Name="MiToggleDetailsPanel" Header="Detay Panelini Göster" IsCheckable="True" IsChecked="True" Click="MenuToggleDetailsPanel_Click"/>
                 <Separator/>
-                <MenuItem Header="Hakkında..." Click="MenuAbout_Click"/>
+                <MenuItem x:Name="MiToggleTheme" Header="Koyu / Açık Tema Değiştir" Click="MenuToggleTheme_Click"/>
+                <MenuItem x:Name="MiToggleLanguage" Header="Dil: TR / EN Değiştir" Click="MenuToggleLanguage_Click"/>
+                <MenuItem x:Name="MiSettings" Header="Ayarlar..." Click="MenuSettings_Click"/>
+            </MenuItem>
+
+            <MenuItem x:Name="MenuHelp" Header="_Yardım">
+                <MenuItem x:Name="MiCheckUpdates" Header="Güncellemeleri Kontrol Et..." Click="MenuCheckUpdates_Click"/>
+                <Separator/>
+                <MenuItem x:Name="MiWebsite" Header="Web Sitesi (eroldizdar.tr)" Click="MenuOpenWebsite_Click"/>
+                <MenuItem x:Name="MiGitHub" Header="GitHub Deposu" Click="MenuOpenGitHub_Click"/>
+                <Separator/>
+                <MenuItem x:Name="MiAbout" Header="Hakkında..." Click="MenuAbout_Click"/>
             </MenuItem>
         </Menu>
 
         <!-- Action Toolbar -->
         <Border Grid.Row="1" Background="{DynamicResource SurfaceBgBrush}" BorderBrush="{DynamicResource BorderBrushTheme}"
-                BorderThickness="0,0,0,1" Padding="8,6">
+                BorderThickness="0,0,0,1" Padding="8,4">
             <WrapPanel Orientation="Horizontal">
-                <Button Content="Aç" Margin="0,0,4,0" Click="MenuOpen_Click" ToolTip="Playlist dosyası aç (Ctrl+O)"/>
-                <Button Content="URL / Xtream" Margin="0,0,4,0" Click="MenuOpenUrl_Click" ToolTip="URL veya Xtream Codes'dan indir"/>
-                <Button Content="İçe Aktar" Margin="0,0,4,0" Click="MenuImport_Click" ToolTip="Başka bir dosyayı mevcut listeye ekle"/>
-                <Button Content="Kaydet" Style="{StaticResource PrimaryButton}" Margin="0,0,12,0" Click="MenuSave_Click" ToolTip="Değişiklikleri kaydet (Ctrl+S)"/>
+                <Button x:Name="BtnOpen" Content="Aç" Margin="0,2,4,2" Padding="8,4" Click="MenuOpen_Click" ToolTip="Playlist dosyası aç (Ctrl+O)"/>
+                <Button x:Name="BtnUrl" Content="URL / Xtream" Margin="0,2,4,2" Padding="8,4" Click="MenuOpenUrl_Click" ToolTip="URL veya Xtream Codes'dan indir"/>
+                <Button x:Name="BtnImport" Content="İçe Aktar" Margin="0,2,4,2" Padding="8,4" Click="MenuImport_Click" ToolTip="Başka bir dosyayı mevcut listeye ekle"/>
+                <Button x:Name="BtnMerge" Content="Birleştir" Margin="0,2,4,2" Padding="8,4" Click="MenuMergePlaylists_Click" ToolTip="Birden fazla oynatma listesini tek listede birleştir"/>
+                <Button x:Name="BtnSave" Content="Kaydet" Style="{StaticResource PrimaryButton}" Margin="0,2,10,2" Padding="10,4" Click="MenuSave_Click" ToolTip="Değişiklikleri kaydet (Ctrl+S)"/>
 
-                <Button x:Name="BtnUndo" Content="Geri Al" Margin="0,0,4,0" Click="MenuUndo_Click" IsEnabled="False"/>
-                <Button x:Name="BtnRedo" Content="İleri Al" Margin="0,0,12,0" Click="MenuRedo_Click" IsEnabled="False"/>
+                <Button x:Name="BtnUndo" Content="Geri Al" Margin="0,2,4,2" Padding="8,4" Click="MenuUndo_Click" IsEnabled="False"/>
+                <Button x:Name="BtnRedo" Content="İleri Al" Margin="0,2,10,2" Padding="8,4" Click="MenuRedo_Click" IsEnabled="False"/>
 
-                <Button Content="+ Ekle" Margin="0,0,4,0" Click="MenuAddChannel_Click"/>
-                <Button Content="Kes" Margin="0,0,4,0" Click="MenuCut_Click"/>
-                <Button Content="Kopyala" Margin="0,0,4,0" Click="MenuCopy_Click"/>
-                <Button Content="Yapıştır" Margin="0,0,4,0" Click="MenuPaste_Click"/>
-                <Button Content="Sil" Margin="0,0,12,0" Click="MenuDelete_Click"/>
+                <Button x:Name="BtnAdd" Content="+ Ekle" Margin="0,2,4,2" Padding="8,4" Click="MenuAddChannel_Click"/>
+                <Button x:Name="BtnCut" Content="Kes" Margin="0,2,4,2" Padding="8,4" Click="MenuCut_Click"/>
+                <Button x:Name="BtnCopy" Content="Kopyala" Margin="0,2,4,2" Padding="8,4" Click="MenuCopy_Click"/>
+                <Button x:Name="BtnPaste" Content="Yapıştır" Margin="0,2,4,2" Padding="8,4" Click="MenuPaste_Click"/>
+                <Button x:Name="BtnDelete" Content="Sil" Margin="0,2,10,2" Padding="8,4" Click="MenuDelete_Click"/>
 
-                <Button Content="Bul/Değiştir" Margin="0,0,4,0" Click="MenuFindReplace_Click"/>
-                <Button Content="Tekrarlar" Margin="0,0,4,0" Click="MenuDuplicates_Click"/>
-                <Button Content="Sağlık Raporu" Margin="0,0,12,0" Click="MenuHealthReport_Click"/>
+                <Button x:Name="BtnFindReplace" Content="Bul/Değiştir" Margin="0,2,4,2" Padding="8,4" Click="MenuFindReplace_Click"/>
+                <Button x:Name="BtnDuplicates" Content="Tekrarlar" Margin="0,2,4,2" Padding="8,4" Click="MenuDuplicates_Click"/>
+                <Button x:Name="BtnHealthReport" Content="Sağlık" Margin="0,2,10,2" Padding="8,4" Click="MenuHealthReport_Click"/>
 
-                <Button Content="Seçili Kontrol" Margin="0,0,4,0" Click="MenuCheckSelected_Click"/>
-                <Button Content="Tümünü Kontrol" Margin="0,0,4,0" Click="MenuCheckAll_Click"/>
-                <Button x:Name="BtnDeleteOfflineToolbar" Content="Açılmayanları Sil" Style="{StaticResource DangerButton}" IsEnabled="False" Margin="0,0,4,0" Click="MenuDeleteOffline_Click" ToolTip="Tüm Çevrimdışı, Zaman Aşımı ve Hatalı kanalları toplu sil"/>
-                <Button Content="VLC Oynat" Margin="0,0,4,0" Click="MenuPlayVlc_Click"/>
-                <Button Content="Enigma2 FTP" Margin="0,0,12,0" Click="MenuEnigma2_Click"/>
+                <Button x:Name="BtnCheckSelected" Content="Seçili Kontrol" Margin="0,2,4,2" Padding="8,4" Click="MenuCheckSelected_Click"/>
+                <Button x:Name="BtnCheckAll" Content="Tümünü Kontrol" Margin="0,2,4,2" Padding="8,4" Click="MenuCheckAll_Click"/>
+                <Button x:Name="BtnDeleteOfflineToolbar" Content="Açılmayanları Sil" Style="{StaticResource DangerButton}" IsEnabled="False" Margin="0,2,4,2" Padding="8,4" Click="MenuDeleteOffline_Click" ToolTip="Tüm Çevrimdışı, Zaman Aşımı ve Hatalı kanalları toplu sil"/>
+                <Button x:Name="BtnPlayVlc" Content="VLC" Margin="0,2,4,2" Padding="8,4" Click="MenuPlayVlc_Click"/>
+                <Button x:Name="BtnEnigma2" Content="Enigma2" Margin="0,2,10,2" Padding="8,4" Click="MenuEnigma2_Click"/>
 
-                <Button x:Name="BtnTheme" Content="Tema" Click="MenuToggleTheme_Click" ToolTip="Koyu / Açık Tema"/>
+                <Button x:Name="BtnToggleGroups" Content="Gruplar" Margin="0,2,4,2" Padding="8,4" Click="MenuToggleGroupsPanel_Click" ToolTip="Sol gruplar panelini göster/gizle"/>
+                <Button x:Name="BtnToggleDetails" Content="Detaylar" Margin="0,2,8,2" Padding="8,4" Click="MenuToggleDetailsPanel_Click" ToolTip="Sağ detay panelini göster/gizle"/>
+
+                <Button x:Name="BtnTheme" Content="Tema" Margin="0,2,4,2" Padding="8,4" Click="MenuToggleTheme_Click" ToolTip="Koyu / Açık Tema"/>
+                <Button x:Name="BtnLanguage" Content="TR / EN" Margin="0,2,0,2" Padding="8,4" Click="MenuToggleLanguage_Click" ToolTip="Dil değiştir (Türkçe / English)"/>
             </WrapPanel>
         </Border>
 
         <!-- 3-Column Workspace -->
         <Grid Grid.Row="2" Margin="6">
             <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="245" MinWidth="180"/>
-                <ColumnDefinition Width="5"/>
-                <ColumnDefinition Width="*" MinWidth="420"/>
-                <ColumnDefinition Width="5"/>
-                <ColumnDefinition Width="330" MinWidth="260"/>
+                <ColumnDefinition x:Name="ColLeft" Width="235" MinWidth="160"/>
+                <ColumnDefinition x:Name="ColLeftSplitter" Width="5"/>
+                <ColumnDefinition Width="*" MinWidth="360"/>
+                <ColumnDefinition x:Name="ColRightSplitter" Width="5"/>
+                <ColumnDefinition x:Name="ColRight" Width="310" MinWidth="240"/>
             </Grid.ColumnDefinitions>
 
             <!-- Left Sidebar: Groups -->
-            <Border Grid.Column="0" Background="{DynamicResource SurfaceBgBrush}" BorderBrush="{DynamicResource BorderBrushTheme}"
+            <Border x:Name="BorderLeftPanel" Grid.Column="0" Background="{DynamicResource SurfaceBgBrush}" BorderBrush="{DynamicResource BorderBrushTheme}"
                     BorderThickness="1" CornerRadius="6" Padding="8">
                 <Grid>
                     <Grid.RowDefinitions>
@@ -174,7 +194,7 @@
                         <RowDefinition Height="Auto"/>
                     </Grid.RowDefinitions>
 
-                    <TextBlock Grid.Row="0" Text="Gruplar" FontWeight="Bold" FontSize="13.5" Margin="0,0,0,6"/>
+                    <TextBlock x:Name="LblGroupsTitle" Grid.Row="0" Text="Gruplar" FontWeight="Bold" FontSize="13.5" Margin="0,0,0,6"/>
                     <TextBox x:Name="TxtGroupSearch" Grid.Row="1" Margin="0,0,0,6"
                              ToolTip="Grup ara..." TextChanged="TxtGroupSearch_TextChanged"/>
 
@@ -215,13 +235,14 @@
                 </Grid>
             </Border>
 
-            <GridSplitter Grid.Column="1" Width="5" HorizontalAlignment="Stretch" Background="Transparent"/>
+            <GridSplitter x:Name="SplitterLeft" Grid.Column="1" Width="5" HorizontalAlignment="Stretch" Background="Transparent"/>
 
-            <!-- Center: Search + Virtualized Channel Table -->
+            <!-- Center: Search + Selection/Order Bar + Virtualized Channel Table -->
             <Border Grid.Column="2" Background="{DynamicResource SurfaceBgBrush}" BorderBrush="{DynamicResource BorderBrushTheme}"
                     BorderThickness="1" CornerRadius="6" Padding="8">
                 <Grid>
                     <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
                         <RowDefinition Height="Auto"/>
                         <RowDefinition Height="Auto"/>
                         <RowDefinition Height="*"/>
@@ -230,13 +251,14 @@
                     <!-- Search & Column Filter -->
                     <Grid Grid.Row="0" Margin="0,0,0,6">
                         <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="135"/>
+                            <ColumnDefinition Width="130"/>
                             <ColumnDefinition Width="6"/>
                             <ColumnDefinition Width="*"/>
                             <ColumnDefinition Width="Auto"/>
                         </Grid.ColumnDefinitions>
 
-                        <ComboBox x:Name="CmbSearchColumn" Grid.Column="0" SelectionChanged="FilterChanged">
+                        <ComboBox x:Name="CmbSearchColumn" Grid.Column="0" SelectionChanged="FilterChanged"
+                                  ToolTip="Aramanın hangi sütunda yapılacağını seçin (Tüm Sütunlar, Kanal Adı, Grup, Link, tvg-id, Durum)">
                             <ComboBoxItem Content="Tüm Sütunlar" Tag="All" IsSelected="True"/>
                             <ComboBoxItem Content="Kanal Adı" Tag="Name"/>
                             <ComboBoxItem Content="Grup" Tag="Group"/>
@@ -248,40 +270,88 @@
                         <TextBox x:Name="TxtSearch" Grid.Column="2" TextChanged="TxtSearch_TextChanged"
                                  ToolTip="Kanal ara (Ctrl+F)..."/>
 
-                        <Button Grid.Column="3" Content="Temizle" Margin="6,0,0,0" Click="BtnClearSearch_Click"/>
+                        <Button x:Name="BtnClearSearch" Grid.Column="3" Content="Temizle" Margin="6,0,0,0" Click="BtnClearSearch_Click"/>
                     </Grid>
 
-                    <!-- Quick Status Filter Pills + Commit Sort -->
-                    <DockPanel Grid.Row="1" Margin="0,0,0,6">
-                        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                    <!-- Quick Status Filter Pills + Commit/Clear Sort -->
+                    <DockPanel Grid.Row="1" Margin="0,0,0,5">
+                        <WrapPanel DockPanel.Dock="Right" HorizontalAlignment="Right">
                             <Button x:Name="BtnDeleteOfflineQuick" Content="Açılmayanları Sil (0)"
-                                    Style="{StaticResource DangerButton}" Margin="0,0,6,0"
+                                    Style="{StaticResource DangerButton}" Margin="0,0,6,2" Padding="8,3"
                                     Visibility="Collapsed" Click="MenuDeleteOffline_Click"
                                     ToolTip="Çevrimdışı, Zaman Aşımı ve Hatalı kanalları toplu sil"/>
+                            <Button x:Name="BtnClearSort" Content="Sıralamayı Sıfırla"
+                                    Margin="0,0,6,2" Padding="8,3"
+                                    Visibility="Collapsed" Click="BtnClearSort_Click"
+                                    ToolTip="Sütun sıralamasını kaldırıp manuel sıraya (#) dön"/>
                             <Button x:Name="BtnCommitSort" Content="Sıralamayı Kalıcı Yap"
-                                    Style="{StaticResource PrimaryButton}" Visibility="Collapsed" Click="BtnCommitSort_Click"/>
-                        </StackPanel>
-                        <WrapPanel>
-                            <RadioButton x:Name="RbAll" Content="Tümü" GroupName="StatusFilter" IsChecked="True" Margin="0,0,10,0" Checked="FilterChanged"/>
-                            <RadioButton x:Name="RbIncluded" Content="Dahil" GroupName="StatusFilter" Margin="0,0,10,0" Checked="FilterChanged"/>
-                            <RadioButton x:Name="RbOnline" Content="Çevrimiçi" GroupName="StatusFilter" Margin="0,0,10,0" Checked="FilterChanged"/>
-                            <RadioButton x:Name="RbOffline" Content="Çevrimdışı / Hatalı" GroupName="StatusFilter" Margin="0,0,10,0" Checked="FilterChanged"/>
+                                    Style="{StaticResource PrimaryButton}" Margin="0,0,0,2" Padding="8,3"
+                                    Visibility="Collapsed" Click="BtnCommitSort_Click"/>
+                        </WrapPanel>
+                        <WrapPanel VerticalAlignment="Center">
+                            <RadioButton x:Name="RbAll" Content="Tümü" GroupName="StatusFilter" IsChecked="True" Margin="0,0,10,2" Checked="FilterChanged"/>
+                            <RadioButton x:Name="RbIncluded" Content="Dahil" GroupName="StatusFilter" Margin="0,0,10,2" Checked="FilterChanged"/>
+                            <RadioButton x:Name="RbOnline" Content="Çevrimiçi" GroupName="StatusFilter" Margin="0,0,10,2" Checked="FilterChanged"/>
+                            <RadioButton x:Name="RbOffline" Content="Çevrimdışı / Hatalı" GroupName="StatusFilter" Margin="0,0,10,2" Checked="FilterChanged"/>
                         </WrapPanel>
                     </DockPanel>
 
-                    <!-- Virtualized DataGrid -->
-                    <DataGrid x:Name="GridChannels" Grid.Row="2"
+                    <!-- Selection, Include/Exclude & Move/Sort Quick Bar -->
+                    <Border Grid.Row="2" Background="{DynamicResource SurfaceAltBrush}" BorderBrush="{DynamicResource BorderBrushTheme}"
+                            BorderThickness="1" CornerRadius="4" Padding="6,4" Margin="0,0,0,6">
+                        <WrapPanel Orientation="Horizontal" VerticalAlignment="Center">
+                            <Button x:Name="BtnSelAll" Content="Tümünü Seç" Padding="7,2" Margin="0,1,3,1" Click="MenuSelectAll_Click" ToolTip="Görünen tüm satırları seç (Ctrl+A)"/>
+                            <Button x:Name="BtnSelClear" Content="Seçimi Kaldır" Padding="7,2" Margin="0,1,3,1" Click="MenuClearSelection_Click" ToolTip="Satır seçimini temizle (Esc)"/>
+                            <Button x:Name="BtnSelInvert" Content="Ters Çevir" Padding="7,2" Margin="0,1,10,1" Click="MenuInvertSelection_Click" ToolTip="Seçimi tersine çevir"/>
+
+                            <Button x:Name="BtnIncAll" Content="Tümünü Dahil" Padding="7,2" Margin="0,1,3,1" Click="MenuIncludeAllVisible_Click" ToolTip="Görünen tüm kanalların 'Dahil' işaretini aç"/>
+                            <Button x:Name="BtnExcAll" Content="Tümünü Hariç" Padding="7,2" Margin="0,1,10,1" Click="MenuExcludeAllVisible_Click" ToolTip="Görünen tüm kanalların 'Dahil' işaretini kaldır"/>
+
+                            <Button x:Name="BtnMoveTop" Padding="7,4" Margin="0,1,2,1" Click="MenuMoveTop_Click" ToolTip="Seçili kanalları en üste taşı (Alt+Home)">
+                                <Path Data="M 0,1 L 10,1 M 5,3 L 1,8 L 9,8 Z" Stroke="{DynamicResource TextPrimaryBrush}" Fill="{DynamicResource TextPrimaryBrush}" StrokeThickness="1.6" Width="11" Height="10" Stretch="Uniform"/>
+                            </Button>
+                            <Button x:Name="BtnMoveUp" Padding="7,4" Margin="0,1,2,1" Click="MenuMoveUp_Click" ToolTip="Seçili kanalları bir sıra yukarı taşı (Alt+Yukarı)">
+                                <Path Data="M 5,1 L 1,8 L 9,8 Z" Fill="{DynamicResource TextPrimaryBrush}" Width="11" Height="10" Stretch="Uniform"/>
+                            </Button>
+                            <Button x:Name="BtnMoveDown" Padding="7,4" Margin="0,1,2,1" Click="MenuMoveDown_Click" ToolTip="Seçili kanalları bir sıra aşağı taşı (Alt+Aşağı)">
+                                <Path Data="M 1,2 L 9,2 L 5,9 Z" Fill="{DynamicResource TextPrimaryBrush}" Width="11" Height="10" Stretch="Uniform"/>
+                            </Button>
+                            <Button x:Name="BtnMoveBottom" Padding="7,4" Margin="0,1,10,1" Click="MenuMoveBottom_Click" ToolTip="Seçili kanalları en alta taşı (Alt+End)">
+                                <Path Data="M 1,2 L 9,2 L 5,7 Z M 0,9 L 10,9" Stroke="{DynamicResource TextPrimaryBrush}" Fill="{DynamicResource TextPrimaryBrush}" StrokeThickness="1.6" Width="11" Height="10" Stretch="Uniform"/>
+                            </Button>
+
+                            <ComboBox x:Name="CmbQuickSort" Width="155" Margin="0,1,0,1" VerticalContentAlignment="Center"
+                                      SelectionChanged="CmbQuickSort_SelectionChanged" ToolTip="Hızlı sıralama">
+                                <ComboBoxItem Content="Sıra: Varsayılan (#)" Tag="Default" IsSelected="True"/>
+                                <ComboBoxItem Content="Ad (A → Z)" Tag="Name_Asc"/>
+                                <ComboBoxItem Content="Ad (Z → A)" Tag="Name_Desc"/>
+                                <ComboBoxItem Content="Grup (A → Z)" Tag="Group_Asc"/>
+                                <ComboBoxItem Content="Grup (Z → A)" Tag="Group_Desc"/>
+                                <ComboBoxItem Content="Durum" Tag="LinkStatus_Asc"/>
+                                <ComboBoxItem Content="Süre (Hızlı → Yavaş)" Tag="LatencyMs_Asc"/>
+                            </ComboBox>
+                        </WrapPanel>
+                    </Border>
+
+                    <!-- Virtualized DataGrid with Drag & Drop reordering -->
+                    <DataGrid x:Name="GridChannels" Grid.Row="3"
                               AutoGenerateColumns="False"
                               CanUserAddRows="False"
                               CanUserDeleteRows="False"
                               CanUserResizeRows="False"
                               SelectionMode="Extended"
                               SelectionUnit="FullRow"
+                              AllowDrop="True"
+                              ScrollViewer.HorizontalScrollBarVisibility="Auto"
                               EnableRowVirtualization="True"
                               EnableColumnVirtualization="True"
                               VirtualizingPanel.IsVirtualizing="True"
                               VirtualizingPanel.VirtualizationMode="Recycling"
                               PreviewKeyDown="GridChannels_PreviewKeyDown"
+                              PreviewMouseLeftButtonDown="GridChannels_PreviewMouseLeftButtonDown"
+                              PreviewMouseMove="GridChannels_PreviewMouseMove"
+                              DragOver="GridChannels_DragOver"
+                              Drop="GridChannels_Drop"
                               Sorting="GridChannels_Sorting"
                               SelectionChanged="GridChannels_SelectionChanged"
                               MouseDoubleClick="GridChannels_MouseDoubleClick">
@@ -294,14 +364,15 @@
                                 <MenuItem Header="Kopyala" InputGestureText="Ctrl+C" Click="MenuCopy_Click"/>
                                 <MenuItem Header="Yapıştır" InputGestureText="Ctrl+V" Click="MenuPaste_Click"/>
                                 <Separator/>
+                                <MenuItem Header="Seçimi Kaldır" InputGestureText="Esc" Click="MenuClearSelection_Click"/>
                                 <MenuItem Header="Gruba Ata..." Click="ContextAssignGroup_Click"/>
                                 <MenuItem Header="Dahil Et" Click="MenuIncludeSelected_Click"/>
                                 <MenuItem Header="Hariç Tut" Click="MenuExcludeSelected_Click"/>
                                 <Separator/>
-                                <MenuItem Header="Yukarı Taşı" Click="MenuMoveUp_Click"/>
-                                <MenuItem Header="Aşağı Taşı" Click="MenuMoveDown_Click"/>
-                                <MenuItem Header="En Üste Taşı" Click="MenuMoveTop_Click"/>
-                                <MenuItem Header="En Alta Taşı" Click="MenuMoveBottom_Click"/>
+                                <MenuItem Header="Yukarı Taşı" InputGestureText="Alt+Yukarı" Click="MenuMoveUp_Click"/>
+                                <MenuItem Header="Aşağı Taşı" InputGestureText="Alt+Aşağı" Click="MenuMoveDown_Click"/>
+                                <MenuItem Header="En Üste Taşı" InputGestureText="Alt+Home" Click="MenuMoveTop_Click"/>
+                                <MenuItem Header="En Alta Taşı" InputGestureText="Alt+End" Click="MenuMoveBottom_Click"/>
                                 <Separator/>
                                 <MenuItem Header="Linki Panoya Kopyala" Click="ContextCopyUrl_Click"/>
                                 <MenuItem Header="Sil" InputGestureText="Delete" Click="MenuDelete_Click"/>
@@ -309,12 +380,12 @@
                             </ContextMenu>
                         </DataGrid.ContextMenu>
                         <DataGrid.Columns>
-                            <DataGridTextColumn Header="#" Binding="{Binding OrderIndex}" Width="58" IsReadOnly="True"/>
-                            <DataGridCheckBoxColumn Header="Dahil" Binding="{Binding IsIncluded, UpdateSourceTrigger=PropertyChanged}" Width="48"/>
-                            <DataGridTextColumn Header="Kanal Adı" Binding="{Binding Name}" Width="210" IsReadOnly="True"/>
-                            <DataGridTextColumn Header="Grup" Binding="{Binding Group}" Width="145" IsReadOnly="True"/>
-                            <DataGridTextColumn Header="Link" Binding="{Binding Url}" Width="*" IsReadOnly="True"/>
-                            <DataGridTemplateColumn Header="Durum" SortMemberPath="LinkStatus" Width="95">
+                            <DataGridTextColumn Header="#" Binding="{Binding OrderIndex}" SortMemberPath="OrderIndex" Width="54" MinWidth="42" IsReadOnly="True"/>
+                            <DataGridCheckBoxColumn Header="Dahil" Binding="{Binding IsIncluded, UpdateSourceTrigger=PropertyChanged}" SortMemberPath="IsIncluded" Width="48" MinWidth="44"/>
+                            <DataGridTextColumn Header="Kanal Adı" Binding="{Binding Name}" SortMemberPath="Name" Width="200" MinWidth="120" IsReadOnly="True"/>
+                            <DataGridTextColumn Header="Grup" Binding="{Binding Group}" SortMemberPath="Group" Width="135" MinWidth="90" IsReadOnly="True"/>
+                            <DataGridTextColumn Header="Link" Binding="{Binding Url}" SortMemberPath="Url" Width="*" MinWidth="160" IsReadOnly="True"/>
+                            <DataGridTemplateColumn Header="Durum" SortMemberPath="LinkStatus" Width="90" MinWidth="75">
                                 <DataGridTemplateColumn.CellTemplate>
                                     <DataTemplate>
                                         <TextBlock Text="{Binding LinkStatusText}"
@@ -323,17 +394,17 @@
                                     </DataTemplate>
                                 </DataGridTemplateColumn.CellTemplate>
                             </DataGridTemplateColumn>
-                            <DataGridTextColumn Header="Süre" Binding="{Binding LatencyText}" SortMemberPath="LatencyMs" Width="62" IsReadOnly="True"/>
-                            <DataGridTextColumn Header="tvg-id" Binding="{Binding TvgId}" Width="105" IsReadOnly="True"/>
+                            <DataGridTextColumn Header="Süre" Binding="{Binding LatencyText}" SortMemberPath="LatencyMs" Width="62" MinWidth="50" IsReadOnly="True"/>
+                            <DataGridTextColumn Header="tvg-id" Binding="{Binding TvgId}" SortMemberPath="TvgId" Width="100" MinWidth="70" IsReadOnly="True"/>
                         </DataGrid.Columns>
                     </DataGrid>
                 </Grid>
             </Border>
 
-            <GridSplitter Grid.Column="3" Width="5" HorizontalAlignment="Stretch" Background="Transparent"/>
+            <GridSplitter x:Name="SplitterRight" Grid.Column="3" Width="5" HorizontalAlignment="Stretch" Background="Transparent"/>
 
             <!-- Right Sidebar: Details / Bulk Edit -->
-            <Border Grid.Column="4" Background="{DynamicResource SurfaceBgBrush}" BorderBrush="{DynamicResource BorderBrushTheme}"
+            <Border x:Name="BorderRightPanel" Grid.Column="4" Background="{DynamicResource SurfaceBgBrush}" BorderBrush="{DynamicResource BorderBrushTheme}"
                     BorderThickness="1" CornerRadius="6" Padding="10">
                 <Grid>
                     <!-- Empty State -->
@@ -457,23 +528,27 @@
 
         <!-- Status Bar -->
         <Border Grid.Row="3" Background="{DynamicResource SurfaceBgBrush}" BorderBrush="{DynamicResource BorderBrushTheme}"
-                BorderThickness="0,1,0,0" Padding="10,6">
-            <Grid>
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="*"/>
-                    <ColumnDefinition Width="Auto"/>
-                </Grid.ColumnDefinitions>
-
-                <TextBlock x:Name="LblStatusBar" Grid.Column="0" VerticalAlignment="Center"
-                           Text="Hazır. Bir M3U, M3U8, Enigma2 (.tv) veya TXT dosyası açın ya da sürükleyip bırakın."/>
-
-                <StackPanel x:Name="PanelScanProgress" Grid.Column="1" Orientation="Horizontal" Visibility="Collapsed">
+                BorderThickness="0,1,0,0" Padding="10,5">
+            <DockPanel LastChildFill="True">
+                <StackPanel x:Name="PanelScanProgress" DockPanel.Dock="Right" Orientation="Horizontal" Visibility="Collapsed" Margin="8,0,0,0">
                     <TextBlock x:Name="LblScanText" VerticalAlignment="Center" Margin="0,0,8,0"/>
-                    <ProgressBar x:Name="PbScan" Width="160" Height="14" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                    <ProgressBar x:Name="PbScan" Width="140" Height="13" VerticalAlignment="Center" Margin="0,0,8,0"/>
                     <Button x:Name="BtnPauseScan" Content="Duraklat" Padding="8,2" Margin="0,0,4,0" Click="BtnPauseScan_Click"/>
-                    <Button Content="Durdur" Style="{StaticResource DangerButton}" Padding="8,2" Click="BtnStopScan_Click"/>
+                    <Button x:Name="BtnStopScan" Content="Durdur" Style="{StaticResource DangerButton}" Padding="8,2" Click="BtnStopScan_Click"/>
                 </StackPanel>
-            </Grid>
+
+                <TextBlock DockPanel.Dock="Right" VerticalAlignment="Center" Margin="10,0,0,0" FontSize="11"
+                           Foreground="{DynamicResource TextMutedBrush}">
+                    <Run Text="v1.1.4 | "/>
+                    <Hyperlink NavigateUri="https://www.eroldizdar.tr" RequestNavigate="StatusLink_RequestNavigate"
+                               Foreground="{DynamicResource AccentBrush}">
+                        eroldizdar.tr
+                    </Hyperlink>
+                </TextBlock>
+
+                <TextBlock x:Name="LblStatusBar" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"
+                           Text="Hazır. Bir M3U, M3U8, Enigma2 (.tv) veya TXT dosyası açın ya da sürükleyip bırakın."/>
+            </DockPanel>
         </Border>
     </Grid>
 </Window>

@@ -9,7 +9,7 @@
     <AssemblyName>M3UStudio</AssemblyName>
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <ApplicationIcon>Assets\app.ico</ApplicationIcon>
-    <Version>1.0.0</Version>
+    <Version>1.1.4</Version>
     <Product>M3U Studio Pro</Product>
     <Authors>Erol Dizdar</Authors>
     <Company>Erol Dizdar (https://www.eroldizdar.tr)</Company>

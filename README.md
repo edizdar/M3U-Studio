@@ -6,7 +6,8 @@
 
 - **Geliştirici:** Erol Dizdar
 - **Web Sitesi:** [https://www.eroldizdar.tr](https://www.eroldizdar.tr)
-- **İndirme (Hazır Tek Dosya `.exe`):** [Releases (v1.0.0)](https://github.com/edizdar/M3U-Studio/releases/latest)
+- **Güncel Sürüm:** `v1.1.4`
+- **İndirme (Hazır Tek Dosya `.exe`):** [Releases](https://github.com/edizdar/M3U-Studio/releases/latest)
 
 ---
 
@@ -24,7 +25,10 @@
 - **Bul ve Değiştir (Önizlemeli & Regex):** Sütun bazlı değiştirme, önek/sonek ekleme, boşluk temizleme ve uygulamadan önce canlı önizleme.
 - **Tekrar Eden Kanal Temizleyici & Liste Sağlık Raporu:** Normalize URL, birebir URL, kanal adı veya ad+grup eşleşmesiyle tekrarları temizler; hatalı/eksik satırları raporlar.
 - **VLC Media Player & Enigma2 FTP Buket Yöneticisi:** Çift tıklama veya tek tuşla VLC'de tekli/çoklu oynatma; Enigma2 cihazlarına FTP ile seçili buket yükleme/silme, `bouquets.tv` güncelleme ve OpenWebif ile buket yenileme/GUI yeniden başlatma.
-- **Koyu ve Açık Tema:** Tek tıkla tema değişimi ve taşınabilir `M3UStudio.settings.json` ayar dosyası.
+- **Koyu ve Açık Tema + TR / EN Dil Desteği:** Tek tıkla tema ve `TR / EN` arayüz dili değişimi; taşınabilir `M3UStudio.settings.json` ayar dosyası.
+- **Ekrana Uyumlu (Responsive) Arayüz:** Açılışta ekran çalışma alanına otomatik uyum, açılır/kapanır `Gruplar` ve `Detaylar` panelleri, dar ekranda taşmasız düzen.
+- **Hızlı Seçim, Dahil Etme ve Sıralama/Taşıma Çubuğu:** `Tümünü Seç`, `Seçimi Kaldır` (`Esc`), `Ters Çevir`, `Tümünü Dahil / Hariç`, `Space` ile işaretleme, `▲`/`▼`/`⤒`/`⤓` taşıma butonları, `Alt+Ok` kısayolları, sürükle-bırak satır taşıma ve hızlı sıralama seçicisi.
+- **Otomatik Güncelleme Kontrolü:** Açılışta engellemeden ve `Yardım → Güncellemeleri Kontrol Et` ile GitHub Releases sürüm kontrolü.
 
 ---
 
@@ -38,8 +42,24 @@
 | `Ctrl+Z` / `Ctrl+Y` | Geri Al / İleri Al |
 | `Ctrl+X` / `Ctrl+C` / `Ctrl+V` | Kes / Kopyala / Yapıştır |
 | `Delete` | Seçili kanalları sil (sonraki satırı otomatik seçer) |
+| `Esc` | Satır seçimini kaldır |
+| `Space` | Seçili kanalların "Dahil" durumunu tersine çevir |
+| `Alt+Yukarı / Alt+Aşağı` | Seçili kanalları yukarı / aşağı taşı |
+| `Alt+Home / Alt+End` | Seçili kanalları en üste / en alta taşı |
 | `Ctrl+F` | Arama kutusuna odaklan |
 | `Ctrl+H` | Bul ve Değiştir |
+
+---
+
+## English Summary
+
+**M3U Studio Pro** (`v1.1.4`) is a portable Windows desktop IPTV playlist editor (`.m3u`, `.m3u8`, Enigma2 `.tv`, SIPTV `.txt`) built with **.NET 10 WPF** by **Erol Dizdar** ([https://www.eroldizdar.tr](https://www.eroldizdar.tr)).
+
+- Responsive layout fitted to screen work area with collapsible **Groups** and **Details** panels.
+- Quick **Selection & Include** bar (`Select All`, `Clear Sel.`, `Invert`, `Include All`, `Exclude All`, `Esc`, `Space`).
+- **Sorting & Reordering**: visible move buttons (`⤒`, `▲`, `▼`, `⤓`), `Alt+Arrow` / `Alt+Home` / `Alt+End` shortcuts, drag-and-drop row reordering, and quick sort dropdown.
+- **Bilingual UI (`TR` / `EN`)**, Dark/Light theme, non-blocking GitHub update check, VLC playback, Enigma2 FTP bouquet manager, and fast 60k+ channel virtualization.
+- Licensed under the [MIT License](LICENSE) © 2026 **Erol Dizdar**.
 
 ---
 
